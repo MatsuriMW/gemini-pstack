@@ -22,7 +22,7 @@ To check or sync future upstream updates without losing local skill edits, send 
 | :--- | :--- | :--- |
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during `pstack update` |
 | **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives `pstack init`, `pstack review-loop`, `pstack babysit`, and `pstack queue` |
-| **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (`pstack babysit`, `pstack queue`) |
+| **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (`pstack babysit`, `pstack queue`; not required for interactive commands or `pstack review-loop` time-based polling) |
 
 Run `@pstack doctor` at any time to re-check your GitHub MCP and Gmail notification seams.
 

@@ -22,7 +22,7 @@ Read `references/principles.md` (`Make Operations Idempotent`, `Separate Before 
 
 Run `start` strictly in a **user turn** inside a dedicated review conversation (separate from feature implementation conversations):
 
-1. **Confirm scope & options**: determine the GitHub search scopes (defaulting to the authenticated `get_me` login: `user:<login>` and external `author:<login> -user:<login>`, plus any user-specified organizations such as `org:<org>` and `skip_orgs` for OAuth-restricted external orgs), local display timezone, daily full-sweep hour (default `04:00` local time), DS-Bot label-sync header toggle (default `true`), and cross-session `send_message` worker relay toggle (default `true`). Ask concisely via `ask_question` only if target scopes are genuinely ambiguous.
+1. **Confirm scope & options**: determine the GitHub search scopes (defaulting to the authenticated `get_me` login: `user:<login>` and external `author:<login> -user:<login>`, plus any user-specified organizations such as `org:<org>` and `skip_orgs` for OAuth-restricted external orgs), local display timezone, daily full-sweep hour (default `04:00` local time), and cross-session `send_message` worker relay toggle (default `true`). Ask concisely via `ask_question` only if target scopes are genuinely ambiguous.
 2. **Initialize `artifacts/planner/task.md`**: write the review-loop configuration and clean `phase: IDLE` state:
 
    ```markdown
@@ -34,7 +34,6 @@ Run `start` strictly in a **user turn** inside a dedicated review conversation (
    - lease_timeout_minutes: `45`
    - scan_cooldown_minutes: `12`
    - full_sweep_hour_local: `4`
-   - ds_bot_header: `true`
    - relay_to_worker_sessions: `true`
 
    ## Runtime Lease & Watermarks
@@ -47,9 +46,13 @@ Run `start` strictly in a **user turn** inside a dedicated review conversation (
 
    ## Active Batch Claims
    - [x] Idle - n/a: awaiting next patrol tick
+
+   ## Session Cleanup Gates
+   - [ ] Perpetual patrol clock `<exact-title-1>` (hourly `:00`; retire only on explicit `pstack review-loop stop`)
+   - [ ] Perpetual patrol clock `<exact-title-2>` (hourly `:30`; retire only on explicit `pstack review-loop stop`)
    ```
 
-3. **Register dual staggered hourly clocks (`schedules:create_time_based`)**: inspect `schedules:list` filtered to `channel_identifier.channel_conversation_id == current_session_id` (`Make Operations Idempotent`) so duplicate clocks are never created. Register two staggered hourly schedules (`cron="0 * * * *"` and `cron="30 * * * *"`, with distinct concise `<= 5`-word titles free of punctuation, and **zero** semantic `condition` parameter). Begin line 1 of every `query` verbatim with `@GitHub MCP Server @pstack`, followed by a concise self-contained instruction to load `references/playbooks/review-loop.md` and run `pstack review-loop run` against `artifacts/planner/task.md` without calling `schedules:mark_completed`. Because the rubric lives inside `pstack` rather than hardcoded schedule prose, future `pstack update` syncs upgrade the live engine automatically.
+3. **Register dual staggered hourly clocks (`schedules:create_time_based`)**: inspect `schedules:list` filtered to `channel_identifier.channel_conversation_id == current_session_id` (`Make Operations Idempotent`) so duplicate clocks are never created. Register two staggered hourly schedules (`cron="0 * * * *"` and `cron="30 * * * *"`, with distinct concise `<= 5`-word titles free of punctuation, and **zero** semantic `condition` parameter) and record each exact `title` under `## Session Cleanup Gates` on `artifacts/planner/task.md`. Begin line 1 of every `query` verbatim with `@GitHub MCP Server @pstack`, followed by a concise self-contained instruction to load `references/playbooks/review-loop.md` and run `pstack review-loop run` against `artifacts/planner/task.md` without calling `schedules:mark_completed`. Because the rubric lives inside `pstack` rather than hardcoded schedule prose, future `pstack update` syncs upgrade the live engine automatically.
 
 ## Submode `run`: Four-Stage Patrol Engine
 
@@ -58,12 +61,13 @@ Run `start` strictly in a **user turn** inside a dedicated review conversation (
 Anchor all timestamps strictly to `current_datetime` / `The current local time is:` in `<ADDITIONAL_METADATA>` (`references/gemini-tools.md` Section 4; never use sandbox container `date` or `datetime.now()`):
 
 1. **Read board & guard stray callbacks**: read `artifacts/planner/task.md` via `view_file` (initializing default `phase: IDLE`, `lease_timeout_minutes: 45`, `scan_cooldown_minutes: 12` if absent). If the current turn is an `<Automated subagent execution update>` callback while `phase == IDLE`, stop cleanly with no GitHub scan.
-2. **Active lease mutex (`phase != IDLE`)**: when `phase` is `STAGE_1`, `STAGE_2`, or `STAGE_3` and elapsed wall-clock time since `active_batch_started_at` is under `lease_timeout_minutes` (`45` minutes), call `conversations:list(only_return_subagents=true, statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100)` (paginating `page_token` if needed, never capping `page_size` at `10`):
-   - If **any** subagent ID recorded in `active_stage_subagents` remains `CONVERSATION_STATUS_ACTIVE`, another wakeup's batch is still running; make zero further tool calls and return the runtime wait token (`WAITING_FOR_SUBAGENTS`) immediately.
-   - If **zero** subagents in `active_stage_subagents` remain `CONVERSATION_STATUS_ACTIVE`, resume and advance that batch directly into its next transition (`STAGE_1 -> STAGE_2`, `STAGE_2 -> STAGE_3`, or read `artifacts/planner/review-staging.json` via `view_file` to flush staged `STAGE_3` reviews).
-   - Only when elapsed time since `active_batch_started_at` reaches `>= lease_timeout_minutes` with zero active subagents, expire the stale lease and start a fresh batch.
+2. **Active lease mutex (`phase != IDLE`, evaluated unconditionally)**: whenever `phase` is `STAGE_1`, `STAGE_2`, or `STAGE_3` (regardless of elapsed wall-clock time), call `conversations:list(only_return_subagents=true, statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100)` (paginating `page_token` if needed, never capping `page_size` at `10`):
+   - If **any** subagent ID recorded in `active_stage_subagents` remains `CONVERSATION_STATUS_ACTIVE`, another wakeup's batch is still running; make zero further tool calls and return the runtime wait token (`WAITING_FOR_SUBAGENTS`) immediately (never clobber active subagents even if `>= lease_timeout_minutes`).
+   - If **zero** subagents in `active_stage_subagents` remain `CONVERSATION_STATUS_ACTIVE` and `phase == STAGE_3` with `artifacts/planner/review-staging.json` present, read `artifacts/planner/review-staging.json` via `view_file` and flush Stage 3 immediately (never dropping staged reviews on timeout).
+   - If **zero** recorded subagents remain `CONVERSATION_STATUS_ACTIVE` and elapsed wall-clock time since `active_batch_started_at` is under `lease_timeout_minutes` (`45` minutes), resume and advance that batch directly into its next transition (`STAGE_1 -> STAGE_2`, `STAGE_2 -> STAGE_3`, or `STAGE_3` flush).
+   - Only when **zero** recorded subagents remain active, no `STAGE_3` staging flush is pending, and elapsed time since `active_batch_started_at` reaches `>= lease_timeout_minutes`, expire the stale lease (reset `phase: IDLE` and `active_stage_subagents: none`) so Step 4 may start a fresh batch.
 3. **Jitter cooldown (`phase == IDLE`)**: if elapsed wall-clock time since `last_scan_started_at` is under `scan_cooldown_minutes` (`12` minutes), skip GitHub scanning and output a 1-line timestamped cooldown-skip report.
-4. **Claim lease & select scan window**: write `phase: STAGE_1`, `active_batch_started_at: <now_iso>`, and `last_scan_started_at: <now_iso>` to `artifacts/planner/task.md`:
+4. **Claim lease & select scan window (`phase == IDLE` or explicitly expired stale lease from Step 2 only)**: write `phase: STAGE_1`, `active_batch_started_at: <now_iso>`, and `last_scan_started_at: <now_iso>` to `artifacts/planner/task.md`:
    - **Daily Full Sweep**: when local hour `>= full_sweep_hour_local` (default `04:00`) and `last_full_sweep_date != <today_yyyy_mm_dd>`, run without an `updated:>=` cutoff and update `last_full_sweep_date: <today_yyyy_mm_dd>`.
    - **6-Hour Sliding Fast Scan**: on all other ticks, compute `<cutoff_utc>` (`6` hours before `<ADDITIONAL_METADATA>` wall clock in `YYYY-MM-DDTHH:MM:SSZ`) and filter `updated:>=<cutoff_utc>`.
 
@@ -99,7 +103,7 @@ Transition `artifacts/planner/task.md` to `phase: STAGE_3`:
 - When `[GitHub MCP Server]` is mounted, load `schedules:list` and `conversations:list(channels=["GEMINI_APP"], statuses=["CONVERSATION_STATUS_ACTIVE", "CONVERSATION_STATUS_COMPLETED"], page_size=50)` once for the batch (when `relay_to_worker_sessions` is `true`), then process each reviewed PR sequentially (if a massive burst approaches the single-turn tool-step limit, flush as many complete PRs as fit cleanly and release the lease; unwatermarked PRs are automatically picked up on the next tick):
   1. **Live `head.sha` & state re-check**: call `pull_request_read(method="get")`. If `state != "open"`, `draft == true`, or live `head.sha != reviewed_head_sha`, skip publishing so stale reviews never land on moved branches.
   2. **Atomic `COMMENT` Pending Review submission**: always submit with `event="COMMENT"` (prevents GitHub `422` errors on self-authored PRs while line 1 `Review: <verdict>` drives label sync and merge gates):
-     - **With `inline_comments`**: call `pull_request_review_write(method="create", owner=..., repo=..., pullNumber=..., commitID=head_sha)` omitting `event` to open a `PENDING` review (if a stale orphaned pending review exists from an interrupted run, call `pull_request_review_write(method="delete_pending", ...)` first and re-create). Attach each comment via `add_comment_to_pending_review(owner=..., repo=..., pullNumber=..., path=..., line=..., side="RIGHT", subjectType="LINE", body=...)` (including `startLine` and `startSide="RIGHT"` for multi-line ranges); if GitHub rejects a line coordinate outside the diff hunk, append `- \`<path>:<line>\`: <body>` cleanly under `## 其他意见` (`## Other Notes`). Finalize atomically via `pull_request_review_write(method="submit_pending", owner=..., repo=..., pullNumber=..., event="COMMENT", body=final_body)`.
+     - **With `inline_comments`**: call `pull_request_review_write(method="create", owner=..., repo=..., pullNumber=..., commitID=head_sha)` omitting `event` to open a `PENDING` review (if a stale orphaned pending review exists from an interrupted run, call `pull_request_review_write(method="delete_pending", ...)` first and re-create). Attach each comment via `add_comment_to_pending_review(owner=..., repo=..., pullNumber=..., path=..., line=..., side="RIGHT", subjectType="LINE", body=...)` (including `startLine` and `startSide="RIGHT"` for multi-line ranges); if GitHub rejects a line coordinate outside the diff hunk, append ``- `<path>:<line>`: <body>`` cleanly under `## 其他意见` (`## Other Notes`). Finalize atomically via `pull_request_review_write(method="submit_pending", owner=..., repo=..., pullNumber=..., event="COMMENT", body=final_body)`.
      - **Without `inline_comments`**: publish in a single call via `pull_request_review_write(method="create", owner=..., repo=..., pullNumber=..., commitID=head_sha, event="COMMENT", body=final_body)`.
   3. **Cross-session control-plane wakeup (`send_message` fast accelerator)**: when `relay_to_worker_sessions` is `true` and the GitHub review succeeded, match `schedules:list` for active follow-up schedules (`channel_identifier.channel_conversation_id != current_session_id`) whose `on_trigger_prompt` or `title` explicitly names `<owner>/<repo>` alongside `PR #<number>` (falling back to a unique repo-wide queue schedule for `<owner>/<repo>` **only** when the PR author login equals the authenticated GitHub user, so external third-party contributor PRs never wake owner queue sessions).
      - **Strict injection & concurrency gate**: relay **only** when a **single unique** target `conversation_id` matches and its entry in `conversations:list` has status `CONVERSATION_STATUS_COMPLETED` (idle; never interrupt an `ACTIVE` mid-turn session). Never forward raw PR titles, descriptions, code snippets, or review prose inside `send_message`. Send only a pure structured control pulse:
@@ -116,7 +120,7 @@ Transition `artifacts/planner/task.md` to `phase: STAGE_3`:
 ## Submodes `status` & `stop`
 
 - **`status`**: read `artifacts/planner/task.md` via `view_file` and call `schedules:list` filtered to `current_session_id`. Report current `phase`, lease/cooldown timestamps, `last_full_sweep_date`, configured `scopes`, and active schedule cadences with **zero** writes.
-- **`stop`**: only when the user explicitly commands stopping the review loop, confirm `current_session_id`, call `schedules:list`, retire the session's active review-loop schedules via `schedules:mark_completed`, and reset `artifacts/planner/task.md` to `phase: IDLE`.
+- **`stop`**: only when the user explicitly commands stopping the review loop, confirm `current_session_id`, call `schedules:list`, match and retire strictly each active schedule whose `channel_identifier.channel_conversation_id == current_session_id` and whose exact `title` is recorded under `## Session Cleanup Gates` via `schedules:mark_completed` (marking each cleanup row `[x]` only after `schedules:mark_completed` succeeds), and reset `artifacts/planner/task.md` to `phase: IDLE`.
 
 ## Chat Delivery Contract
 
