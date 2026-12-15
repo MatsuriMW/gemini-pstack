@@ -551,6 +551,23 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("max-review-rounds", babysit)
         self.assertIn("Review: needs-decision", auto_run)
         self.assertIn("max_auto_review_rounds: 2", auto_run)
+        self.assertIn("review_rounds:", babysit)
+        self.assertIn("review_rounds:", auto_run)
+        self.assertIn("## Session Cleanup Gates", review_loop)
+        self.assertNotIn("ds_bot_header", review_loop)
+        self.assertNotIn(r"\`", review_loop)
+        self.assertNotIn(r"\`", interrogate)
+
+        for rel_path in (
+            "references/playbooks/eval.md",
+            "references/playbooks/hillclimb.md",
+            "references/playbooks/pause-safely.md",
+            "references/workflows/teach.md",
+            "references/workflows/show-me-your-work.md",
+        ):
+            txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
+            self.assertNotIn("conversations:list(only_return_subagents=true)", txt, rel_path)
+            self.assertIn('statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100', txt, rel_path)
 
 
 if __name__ == "__main__":
