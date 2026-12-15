@@ -2,11 +2,11 @@
 
 简体中文 | [English](README.en.md)
 
-将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 级运行时验证阶梯（`Prove It Works`）、跨回合持久化会话看板，以及基于 `diff3 -m` 保留本地定制的三路技能升级。
+将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 级运行时验证阶梯（`Prove It Works`）、跨回合持久化会话看板、常驻 PR 审查与跨会话唤醒引擎（`pstack review-loop`），以及基于 `diff3 -m` 保留本地定制的三路技能升级。
 
 ## 一键安装（复制一句话发给你的 Gemini App）
 
-在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 35 文件版 `pstack` 技能的解包校验与保存，执行 4 项环境自检，并在缺少可选集成时一步步教你如何补齐：
+在 **Gemini App** 中新建一个对话，直接复制并发送下面这句话。Gemini App 会自动读取 [`INSTALL.md`](INSTALL.md)，完成 36 文件版 `pstack` 技能的解包校验与保存，执行 4 项环境自检，并在缺少可选集成时一步步教你如何补齐：
 
 ```text
 请读取 https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md 并按步骤帮我安装或更新 pstack 技能，完成后运行环境自检，如果有未配置或缺失的项请一步步教我怎么补齐。
@@ -21,8 +21,8 @@
 | 能力模块 | 要求级别 | 解锁能力 |
 | :--- | :--- | :--- |
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、在 `pstack update` 时执行 `diff3 -m` 三路合并 |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动 `pstack init`、`pstack babysit` 与 `pstack queue` |
-| **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒跟进（未配置时不影响全部交互式命令） |
+| **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动 `pstack init`、`pstack review-loop`、`pstack babysit` 与 `pstack queue` |
+| **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒跟进（未配置时不影响全部交互式命令与 `review-loop` 定时引擎） |
 
 你可以随时发送 `@pstack doctor` 重新检查 GitHub MCP 与 Gmail 通知链路的连通状态。
 
@@ -46,7 +46,8 @@
 | **设计与评审** | `pstack arch <需求>` (`/architect`) / `pstack plan` | 写跨边界代码前先定类型接口与模块形状，或编写可审计的多 PR 演进路线图 |
 | **设计与评审** | `pstack sharpen <草稿>` (`/sharpen`) | 把粗糙需求打磨成专业、可验证的深层 Prompt（只改词交还，不直接动手改代码） |
 | **设计与评审** | `pstack reframe` / `pstack in-your-own-words` | 提炼领域专业术语与邻近学科先例（`/reframe`），或开建前先做复述确认门禁（`/in-your-own-words`） |
-| **设计与评审** | `pstack review` (`pstack interrogate`, `/interrogate`) | 执行 3 视角对抗式代码、PR 或架构挑刺，只保留有可运行复现实证的问题 |
+| **设计与评审** | `pstack review` (`pstack interrogate`, `/interrogate`) | 融合维护者架构方向评估与 3 视角对抗式代码、PR 或设计挑刺，严守实证门禁 |
+| **设计与评审** | `pstack review-loop` (`/review-loop`) | 启动、运行、查看或停止常驻 PR 自动审查引擎（一次性纯净子代理 + GitHub 原子行内评审 + `send_message` 跨会话唤醒闭环） |
 | **设计与评审** | `pstack blast-radius` (`/blast-radius`) | 排查改动在 diff 之外可能波及的下游调用，并用运行代码证明核心安全事实 |
 | **构建与队列** | `pstack tdd <描述>` (`/tdd`) | 先写能因预期原因失败的测试，再用最小改动使其变绿，输出修复前后实跑证据 |
 | **构建与队列** | `pstack no-comments` (`/no-comments`) | 独立视角冷审计注释与 lint/类型抑制，顺手根除绕路代码并提议将内部约束编码为类型或测试 |
@@ -62,8 +63,9 @@
 
 - **零目录膨胀**：仅暴露 1 个顶层 `SKILL.md` 路由入口，其余 `references/` 按需通过 `get_skill_resources` 批量加载。
 - **单文件原则库**：将全部 24 条工程原则与 TypeScript 类型纪律表收敛至单个 `references/principles.md`，取代原先零散的 24 个微型文件。
-- **自包含子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，并在无子代理环境下自动回退至单会话分阶段执行。
-- **零悬空引用**：完整打通 14 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及 `/how`、`/why`、`/teach`、`/architect`、`/sharpen`、`/interrogate`、`/blast-radius`、`/tdd`、`/no-comments`、`/unslop`、`/bro`、`/man`、`/poteto-help` 等常用独立入口。
+- **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），并在无子代理环境下自动回退至单会话分阶段执行。
+- **常驻审查发动机与跨会话唤醒闭环**：内置 `pstack review-loop`，以 GitHub 作为数据中转总线原子发布带 `## 方向评估` 与 `RIGHT` 侧行内评论的 PR Review，同时通过 `send_message` 向跟进该 PR 的空闲开发会话发送结构化唤醒脉冲，配合定时轮询保底解决同账号审查无邮件通知的等待死区。
+- **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及 `/how`、`/why`、`/teach`、`/architect`、`/sharpen`、`/interrogate`、`/review-loop`、`/blast-radius`、`/tdd`、`/no-comments`、`/unslop`、`/bro`、`/man`、`/poteto-help` 等常用独立入口。
 - **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
 
@@ -83,7 +85,7 @@ skills/pstack/
     ├── gemini-tools.md                   # Gemini App 工具契约、降级策略与运行时特性映射
     ├── principles.md                     # 24 条工程原则全文 + TypeScript 类型纪律表
     ├── playbooks/
-    │   ├── autonomous-run.md             # 无人值守多 PR 队列接力（兼容有/无审查机器人仓库）
+    │   ├── autonomous-run.md             # 无人值守多 PR 队列接力（含审查闭环双熔断器）
     │   ├── babysit.md                    # 无状态 GitHub MCP PR 状态核查与评审线程怀疑主义分诊
     │   ├── bug-fix.md                    # 故障复现、二分找根因与独立 tdd 红绿循环模式
     │   ├── eval.md                       # 预注册双盲技能/提示词评测与消融实验
@@ -96,6 +98,7 @@ skills/pstack/
     │   ├── perf-issue.md                 # 基准采集、7 条性能口诀与实测收益验证
     │   ├── prototype.md                  # 用沙盒一次性原型实验拍板技术分叉
     │   ├── refactoring.md                # 锁定可观测行为契约、先减后加与等价性证明
+    │   ├── review-loop.md                # 常驻 PR 审查引擎（纯净子代理扇出 + GitHub 中转 + send_message 唤醒）
     │   └── session-pickup.md             # 从持久化轨迹跨会话恢复工作且跳过已验证步骤
     └── workflows/
         ├── architect.md                  # 数据结构、模块边界、评分准则与方案嫁接
@@ -105,7 +108,7 @@ skills/pstack/
         ├── create-verification-skill.md  # 五轴访谈仓库并生成项目级验证技能
         ├── figure-it-out.md              # 面向跨模块复杂目标的自定义科学假设循环
         ├── init.md                       # 仓库接入引导、0 -> 1 脚手架初始化与环境自检
-        ├── interrogate.md                # 以可运行复现为门槛的 3 视角对抗式审查
+        ├── interrogate.md                # 维护者方向评估 + 3 视角对抗式审查与标准 GitHub 评审规范
         ├── maintain-verification-skill.md # 检测并修复项目验证技能与最新代码的漂移
         ├── no-comments.md                # 独立视角注释审计、清理绕路代码与约束转结构检查
         ├── no-prose.md                   # 代理文档审计、结构化替代与双盲散文消融

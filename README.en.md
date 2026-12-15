@@ -2,11 +2,11 @@
 
 [简体中文](README.md) | English
 
-Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, 4-tier runtime verification (`Prove It Works`), persistent session boards, and `diff3 -m` three-way skill updates.
+Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, 4-tier runtime verification (`Prove It Works`), persistent session boards, a perpetual PR review & cross-session wakeup engine (`pstack review-loop`), and `diff3 -m` three-way skill updates.
 
 ## Quick Install (Copy & Paste One Line to Gemini App)
 
-Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 35-file `pstack` skill, run a 4-point environment self-check, and walk you through setting up any missing optional integration:
+Open a new chat in **Gemini App** and send the one-liner below. Gemini App will read [`INSTALL.md`](INSTALL.md), package and save the 36-file `pstack` skill, run a 4-point environment self-check, and walk you through setting up any missing optional integration:
 
 ```text
 Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and follow it to install or update the pstack skill for me, run the environment self-check, and walk me through setting up anything missing.
@@ -21,7 +21,7 @@ To check or sync future upstream updates without losing local skill edits, send 
 | Capability | Status | What It Unlocks |
 | :--- | :--- | :--- |
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during `pstack update` |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives `pstack init`, `pstack babysit`, and `pstack queue` |
+| **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives `pstack init`, `pstack review-loop`, `pstack babysit`, and `pstack queue` |
 | **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (`pstack babysit`, `pstack queue`) |
 
 Run `@pstack doctor` at any time to re-check your GitHub MCP and Gmail notification seams.
@@ -46,7 +46,8 @@ Start complex engineering tasks with `@pstack` or `/poteto-mode` (plus `@GitHub 
 | **Design & Review** | `pstack arch <ask>` (`/architect`) / `pstack plan` | Sketch types, interfaces, and module boundaries before coding, or author an auditable multi-PR roadmap |
 | **Design & Review** | `pstack sharpen <draft>` (`/sharpen`) | Rewrite a rough prompt into a rigorous, verifiable brief without executing the task |
 | **Design & Review** | `pstack reframe` / `pstack in-your-own-words` | Map expert domain vocabulary (`/reframe`) or run an opt-in playback confirmation gate (`/in-your-own-words`) |
-| **Design & Review** | `pstack review` (`pstack interrogate`, `/interrogate`) | Run a 3-lens adversarial code, PR, or design review gated on runnable reproductions |
+| **Design & Review** | `pstack review` (`pstack interrogate`, `/interrogate`) | Run maintainer direction assessment + 3-lens adversarial code, PR, or design review gated on verified evidence |
+| **Design & Review** | `pstack review-loop` (`/review-loop`) | Start, run, inspect, or stop a persistent PR review engine (disposable clean-room subagents + atomic GitHub Pending Reviews + cross-session `send_message` wakeups) |
 | **Design & Review** | `pstack blast-radius` (`/blast-radius`) | Find non-obvious downstream breakage outside the diff and prove the load-bearing safety fact |
 | **Build, Ship & Queue** | `pstack tdd <bug/slice>` (`/tdd`) | Enforce failing-before -> minimal fix -> passing-after red-green regression evidence |
 | **Build, Ship & Queue** | `pstack no-comments` (`/no-comments`) | Audit comments and suppressions cold, eliminate local workarounds, and offer structural encodings for constraints |
@@ -62,8 +63,9 @@ Upstream `pstack` ships 60 separate skill directories tailored to a local IDE ch
 
 - **Zero catalog bloat**: 1 top-level `SKILL.md` router plus on-demand `references/` loaded via `get_skill_resources`.
 - **Single-read principles**: All 24 engineering principles (plus the TypeScript type-discipline table) live in one `references/principles.md` file instead of 24 fragmented micro-files.
-- **Self-contained subagent contract**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts alongside a single-session fallback when `invoke_subagent` is unavailable.
-- **Complete command & slash parity**: All 14 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside direct `/how`, `/why`, `/teach`, `/architect`, `/sharpen`, `/interrogate`, `/blast-radius`, `/tdd`, `/no-comments`, `/unslop`, `/bro`, `/man`, and `/poteto-help` entry points.
+- **Disposable clean-room subagents**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts, enforces `1 task = 1 fresh subagent` (use-once-and-discard with zero cross-stage reuse and no artificial count cap), and falls back cleanly when `invoke_subagent` is unavailable.
+- **Perpetual PR review engine & cross-session relay**: `pstack review-loop` uses GitHub as the Data Plane (atomic Pending Reviews with maintainer `## 方向评估` and `RIGHT`-side inline hunk comments) and one-way `send_message` pushes as the Control Plane to wake idle worker sessions immediately, backed by Track B polling.
+- **Complete command & slash parity**: All 15 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside direct `/how`, `/why`, `/teach`, `/architect`, `/sharpen`, `/interrogate`, `/review-loop`, `/blast-radius`, `/tdd`, `/no-comments`, `/unslop`, `/bro`, `/man`, and `/poteto-help` entry points.
 - **4-tier cloud verification (`Prove It Works`)**: Prioritizes (L1) connected local bridge execution, (L2) cloud sandbox minimal repro slices, (L3) remote branch + GitHub Actions CI checks, and (L4) explicit `UNPROVEN AT RUNTIME` disclosure.
 - **Safe PR defaults & lossless updates**: Defaults automated cloud PRs to `draft: true` unless explicitly requested otherwise, and stamps an `Installed baseline:` footer in `references/NOTICE.md` so `pstack update` can three-way merge upstream commits without wiping local customizations.
 
@@ -83,7 +85,7 @@ skills/pstack/
     ├── gemini-tools.md                   # Gemini App harness tool contracts, fallbacks, and quirks
     ├── principles.md                     # All 24 principles + TypeScript type-discipline rules
     ├── playbooks/
-    │   ├── autonomous-run.md             # Unattended multi-PR queue relay (bot & zero-bot repos)
+    │   ├── autonomous-run.md             # Unattended multi-PR queue relay (with review circuit breakers)
     │   ├── babysit.md                    # Stateless GitHub MCP PR status + review-thread triage
     │   ├── bug-fix.md                    # Repro, binary-search root cause, and standalone tdd loop
     │   ├── eval.md                       # Preregistered, blinded skill/prompt evaluation and ablation
@@ -96,6 +98,7 @@ skills/pstack/
     │   ├── perf-issue.md                 # Baseline trace, 7 performance mantras, verified delta
     │   ├── prototype.md                  # Throwaway sandbox experiments to settle design forks
     │   ├── refactoring.md                # Pinned behavior contract, subtraction first, equivalence proof
+    │   ├── review-loop.md                # Perpetual PR review engine + GitHub data bus + send_message relay
     │   └── session-pickup.md             # Resume mid-task work from durable trails without redoing steps
     └── workflows/
         ├── architect.md                  # Data shapes, boundaries, rubric scoring, and grafting
@@ -105,7 +108,7 @@ skills/pstack/
         ├── create-verification-skill.md  # Interview a repo and author a project-local verification skill
         ├── figure-it-out.md              # Custom auditable workflow when no narrow playbook fits
         ├── init.md                       # Repo onboarding, 0 -> 1 bootstrap, and doctor
-        ├── interrogate.md                # 3-lens adversarial review gated on runnable repros
+        ├── interrogate.md                # Maintainer direction gate + 3-lens review + GitHub PR Review spec
         ├── maintain-verification-skill.md # Source wave + live pass to fix verification-skill drift
         ├── no-comments.md                # Fresh-perspective comment audit, workaround fixes, encodings
         ├── no-prose.md                   # Agent prose audit, enforce-first cleanup, blinded ablation
