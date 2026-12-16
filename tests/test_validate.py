@@ -31,7 +31,7 @@ class ValidateSkillTests(unittest.TestCase):
 
     def test_expected_file_inventory(self) -> None:
         files = sorted(p.relative_to(SKILL_DIR).as_posix() for p in SKILL_DIR.rglob("*") if p.is_file())
-        self.assertEqual(len(files), 35)
+        self.assertEqual(len(files), 36)
         self.assertIn("SKILL.md", files)
         self.assertIn("references/principles.md", files)
         self.assertIn("references/NOTICE.md", files)
@@ -42,6 +42,7 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("references/playbooks/session-pickup.md", files)
         self.assertIn("references/playbooks/pause-safely.md", files)
         self.assertIn("references/playbooks/autonomous-run.md", files)
+        self.assertIn("references/playbooks/review-loop.md", files)
         self.assertIn("references/playbooks/eval.md", files)
         self.assertIn("references/playbooks/hillclimb.md", files)
         self.assertIn("references/workflows/init.md", files)
@@ -52,7 +53,7 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("references/workflows/no-comments.md", files)
         playbooks = [f for f in files if f.startswith("references/playbooks/")]
         workflows = [f for f in files if f.startswith("references/workflows/")]
-        self.assertEqual(len(playbooks), 14)
+        self.assertEqual(len(playbooks), 15)
         self.assertEqual(len(workflows), 17)
         self.assertEqual(len(EXPECTED_PRINCIPLES), 24)
 
@@ -368,6 +369,7 @@ class ValidateSkillTests(unittest.TestCase):
             "pstack babysit",
             "pstack queue",
             "pstack review",
+            "pstack review-loop",
             "pstack interrogate",
             "pstack blast-radius",
             "pstack how",
@@ -397,6 +399,7 @@ class ValidateSkillTests(unittest.TestCase):
             "/reframe",
             "/in-your-own-words",
             "/interrogate",
+            "/review-loop",
             "/correct",
         )
         for cmd in core_commands:
@@ -442,6 +445,7 @@ class ValidateSkillTests(unittest.TestCase):
             "references/gemini-tools.md",
             "references/playbooks/opening-a-pr.md",
             "references/playbooks/autonomous-run.md",
+            "references/playbooks/review-loop.md",
             "references/playbooks/hillclimb.md",
             "references/workflows/show-me-your-work.md",
         )
@@ -509,6 +513,77 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("schedules:create_time_based", babysit)
         self.assertIn("Auto-Merge: enabled", babysit)
         self.assertIn("schedules:create_one_off", babysit)
+
+    def test_review_loop_clean_room_subagents_and_relay_contract(self) -> None:
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        babysit = (SKILL_DIR / "references" / "playbooks" / "babysit.md").read_text(encoding="utf-8")
+        auto_run = (SKILL_DIR / "references" / "playbooks" / "autonomous-run.md").read_text(encoding="utf-8")
+
+        for token in (
+            "1 PR = 1 brand-new read-only invoke_subagent",
+            'statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100',
+            "never cap subagent fan-out at `10`",
+            "<!-- gemini-app-pr-review:",
+            "pull_request_review_write",
+            "add_comment_to_pending_review",
+            "send_message",
+            "CONVERSATION_STATUS_COMPLETED",
+            "<ADDITIONAL_METADATA>",
+        ):
+            self.assertIn(token, review_loop, token)
+
+        for token in (
+            "## 方向评估",
+            "Review: approved",
+            "Review: changes-requested",
+            "Review: needs-decision",
+            "<!-- gemini-app-pr-review:",
+            "references/workflows/blast-radius.md",
+            "references/workflows/no-comments.md",
+        ):
+            self.assertIn(token, interrogate, token)
+
+        self.assertIn("Disposable clean-room subagents (zero reuse, no artificial count cap)", gt)
+        self.assertIn("Cross-session control-plane relay (`send_message` fast push + Track B pull safety net)", gt)
+        self.assertIn("Review: needs-decision", babysit)
+        self.assertIn("max-review-rounds", babysit)
+        self.assertIn("Review: needs-decision", auto_run)
+        self.assertIn("max_auto_review_rounds: 2", auto_run)
+        self.assertIn("review_rounds:", babysit)
+        self.assertIn("review_rounds:", auto_run)
+        self.assertIn("review.user.login", review_loop)
+        self.assertIn("review.user.login", babysit)
+        self.assertIn("review.user.login", auto_run)
+        self.assertIn("trigger_description", review_loop)
+        self.assertIn("zero prior authenticated-login Gemini App reviews", review_loop)
+        self.assertIn("as whole tokens", review_loop)
+        self.assertIn("Same-tick fall-through", review_loop)
+        self.assertGreaterEqual(babysit.count("review.user.login"), 2)
+        self.assertIn("Phase 2.1 authenticated-login Gemini App", auto_run)
+        self.assertIn("Gmail-less Track B-only", auto_run)
+        self.assertIn("## Session Cleanup Gates", review_loop)
+        self.assertIn("woken_conversation_ids", review_loop)
+        self.assertIn("backfill their exact live `title`s", review_loop)
+        self.assertIn("no unread completed `active_stage_subagents` remain", review_loop)
+        self.assertIn("do not increment `review_rounds` for `nit`-only polish", babysit)
+        smyw = (SKILL_DIR / "references/workflows/show-me-your-work.md").read_text(encoding="utf-8")
+        self.assertIn("perpetual `pstack review-loop` patrol clocks", smyw)
+        self.assertNotIn("ds_bot_header", review_loop)
+        self.assertNotIn(r"\`", review_loop)
+        self.assertNotIn(r"\`", interrogate)
+
+        for rel_path in (
+            "references/playbooks/eval.md",
+            "references/playbooks/hillclimb.md",
+            "references/playbooks/pause-safely.md",
+            "references/workflows/teach.md",
+            "references/workflows/show-me-your-work.md",
+        ):
+            txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
+            self.assertNotIn("conversations:list(only_return_subagents=true)", txt, rel_path)
+            self.assertIn('statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100', txt, rel_path)
 
 
 if __name__ == "__main__":
