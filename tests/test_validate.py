@@ -490,6 +490,17 @@ class ValidateSkillTests(unittest.TestCase):
         ):
             self.assertIn("https://x.com/ABINANTHAN_CG", credit_path.read_text(encoding="utf-8"), credit_path.name)
 
+    def test_candor_intent_and_settled_tradeoffs_documented(self) -> None:
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        for token in (
+            "Candor, intent, and settled trade-offs.",
+            "should not need your level of domain precision to get full value from you",
+            "Infer real intent from project context",
+            "No is an acceptable answer",
+            "deliberately settled an informed trade-off",
+        ):
+            self.assertIn(token, skill_md, token)
+
     def test_anti_early_stop_guards_documented(self) -> None:
         skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
