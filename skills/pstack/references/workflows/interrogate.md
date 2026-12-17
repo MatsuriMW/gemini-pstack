@@ -62,6 +62,6 @@ Use when producing or publishing a GitHub PR Review bound to a 40-character `hea
    - **Zero internal workflow or tooling leakage (hard red line)**: never expose anything unrelated to the target PR itself in any externally published GitHub PR Review body or inline comment. Strictly forbid internal framework, rubric, runtime, and orchestration terms: (a) `pstack`, internal principle names (`Boundary Discipline`, `Laziness Protocol`, `Prove It Works`, `Subtract Before You Add`, `Minimize Reader Load`, etc.), `三视角` / `3-lens` / `Lens A` / `Lens B` / `Lens C`, `L1` to `L4` tiers, `Certainty Level`; (b) reviewer tooling and sandbox internals (`GitHub MCP`, `MCP 工具`, `纯只读静态追踪`, `云端沙盒` / `隔离沙箱` / `本地沙盒` / `未执行本地沙盒测试`, `codeload`, `execute_bash`, `pull_request_read`, `search_code`); and (c) patrol orchestration internals (`零审批`, `巡检`, `去重分片`, `子代理` / `subagent`, `Stage 0` to `Stage 3`, session boards, schedules, or cross-session wakeups). *Target-code identifier exemption*: when the reviewed PR's **own** codebase literally defines or modifies files, symbols, or domain concepts containing those terms (for example `` `mcp-client.ts` ``), backticked references to the target PR's own files and identifiers remain allowed while reviewer self-narration about how the review itself was executed remains forbidden.
    - Wrap file paths, dotted identifiers, and label names in backticks; include zero external URLs, zero `####` headings, zero horizontal rules, and zero em-dashes; end the body with:
 
-     ```text
-     <!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->
-     ```
+   ```text
+   <!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->
+   ```
