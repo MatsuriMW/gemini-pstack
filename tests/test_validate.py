@@ -596,6 +596,36 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertNotIn("conversations:list(only_return_subagents=true)", txt, rel_path)
             self.assertIn('statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100', txt, rel_path)
 
+    def test_review_loop_zero_bash_unattended_and_wave_quota_contract(self) -> None:
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
+        smyw = (SKILL_DIR / "references" / "workflows" / "show-me-your-work.md").read_text(encoding="utf-8")
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+
+        for token in (
+            "Zero-approval unattended execution (zero `execute_bash` across main session and all subagents)",
+            "strictly forbid `execute_bash`, `write_to_file`, `web_browser_agent:actuate`",
+            'get_commit(detail="full_patch")',
+            "search_code",
+            "issue_read",
+            "<= 9",
+            "(in-turn conversations:* + invoke_subagent calls already consumed) + (planned Stage 1 shard count) <= 9",
+            "active_scan_mode",
+            "full_truncated",
+            "deferring `last_full_sweep_date` advancement",
+            "write_to_file(Overwrite=true)",
+        ):
+            self.assertIn(token, review_loop, token)
+
+        self.assertNotIn("full touched source files (`references/gemini-tools.md` Section 2)", review_loop)
+        self.assertNotIn("delete `artifacts/planner/review-staging.json`", review_loop)
+        self.assertIn("preventing interactive RCE approval popups across concurrent PR fan-out", interrogate)
+        self.assertIn("Append=true", smyw)
+        self.assertIn("triggers interactive RCE approval cards across concurrent PR fan-out", gt)
+        self.assertIn("conversations:list` + `conversations:read` + `invoke_subagent <= 10` per turn", gt)
+        self.assertIn("forbidding `execute_bash` inside unattended `references/playbooks/review-loop.md` subagents", skill_md)
+
 
 if __name__ == "__main__":
     unittest.main()
