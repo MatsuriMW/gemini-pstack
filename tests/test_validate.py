@@ -626,6 +626,26 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("conversations:list` + `conversations:read` + `invoke_subagent <= 10` per turn", gt)
         self.assertIn("forbidding `execute_bash` inside unattended `references/playbooks/review-loop.md` subagents", skill_md)
 
+    def test_external_review_confidentiality_and_ci_honesty_contract(self) -> None:
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
+
+        for token in (
+            "Honest scope & CI reporting",
+            "zero GitHub Actions `check_runs`",
+            "without citing internal `pstack` principle names",
+            "Zero internal workflow or tooling leakage (hard red line)",
+            "Target-code identifier exemption",
+        ):
+            self.assertIn(token, interrogate, token)
+
+        for token in (
+            "external publication confidentiality and CI honesty rules at draft time",
+            "Main-session pre-publish sanitization gate",
+            "contradictory CI boilerplate on zero-`check_runs` repositories",
+        ):
+            self.assertIn(token, review_loop, token)
+
 
 if __name__ == "__main__":
     unittest.main()
