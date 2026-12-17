@@ -89,6 +89,8 @@ def log_decision(path: str, phase: str, decision: str, why: str, evidence: str, 
             fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 ```
 
+In unattended zero-shell patrol engines where `execute_bash` is forbidden to prevent interactive approval prompts (such as `references/playbooks/review-loop.md`), format the single-line tab-separated row directly in memory (applying the same whitespace normalization and leading `'` neutralization for `=`, `+`, `-`, `@` characters, anchored to `<ADDITIONAL_METADATA>` UTC time) and write via `write_to_file(TargetFile=..., CodeContent=row, Overwrite=false, Append=true)` (prepending `header` on first creation) with zero `execute_bash` calls.
+
 ## Pre-Handoff Self-Audit
 
 - **Append-only TSV, reconciled board**: never rewrite or delete earlier `decisions.tsv` rows (append a superseding row if a later check disproves an earlier decision), and ensure `artifacts/planner/task.md` reflects the exact end-of-turn state.
