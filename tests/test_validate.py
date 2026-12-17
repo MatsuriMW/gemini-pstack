@@ -610,6 +610,10 @@ class ValidateSkillTests(unittest.TestCase):
             "search_code",
             "issue_read",
             "<= 9",
+            "(in-turn conversations:* + invoke_subagent calls already consumed) + (planned Stage 1 shard count) <= 9",
+            "active_scan_mode",
+            "full_truncated",
+            "deferring `last_full_sweep_date` advancement",
             "write_to_file(Overwrite=true)",
         ):
             self.assertIn(token, review_loop, token)
