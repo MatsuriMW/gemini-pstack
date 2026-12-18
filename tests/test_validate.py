@@ -529,6 +529,8 @@ class ValidateSkillTests(unittest.TestCase):
         review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        pickup = (SKILL_DIR / "references" / "playbooks" / "session-pickup.md").read_text(encoding="utf-8")
         open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
         babysit = (SKILL_DIR / "references" / "playbooks" / "babysit.md").read_text(encoding="utf-8")
         auto_run = (SKILL_DIR / "references" / "playbooks" / "autonomous-run.md").read_text(encoding="utf-8")
@@ -549,6 +551,10 @@ class ValidateSkillTests(unittest.TestCase):
             "ask_question",
             "pr_scopes",
             "issue_scopes",
+            'fields=["number", "title", "state", "locked", "html_url", "user", "updated_at", "repository_url"]',
+            "completed sibling subagent",
+            "body_snapshot",
+            "body_anchor",
             "send_message",
             "CONVERSATION_STATUS_COMPLETED",
             "<ADDITIONAL_METADATA>",
@@ -566,11 +572,15 @@ class ValidateSkillTests(unittest.TestCase):
             "## 仓库现状核验",
             "## 合理性评估",
             "<!-- gemini-app-issue-review:",
+            "body_anchor=",
             "references/workflows/blast-radius.md",
             "references/workflows/no-comments.md",
         ):
             self.assertIn(token, interrogate, token)
 
+        self.assertIn("Scoped single-target publish only", skill_md)
+        self.assertIn("active_wave_targets", pickup)
+        self.assertIn("artifacts/planner/watermarks.json", pickup)
         self.assertIn("Disposable clean-room subagents (zero reuse, no artificial count cap)", gt)
         self.assertIn("Cross-session control-plane relay (`send_message` fast push + Track B pull safety net)", gt)
         self.assertIn("Upstream idle-safe `send_message` knock to `pstack review-loop`", open_pr)
@@ -599,9 +609,14 @@ class ValidateSkillTests(unittest.TestCase):
         smyw = (SKILL_DIR / "references/workflows/show-me-your-work.md").read_text(encoding="utf-8")
         self.assertIn("perpetual `pstack review-loop` patrol clocks", smyw)
         self.assertNotIn("ds_bot_header", review_loop)
-        self.assertNotIn("review-staging.json", review_loop)
         self.assertNotIn(r"\`", review_loop)
         self.assertNotIn(r"\`", interrogate)
+
+        for md_path in sorted(SKILL_DIR.rglob("*.md")):
+            md_txt = md_path.read_text(encoding="utf-8")
+            rel_md = md_path.relative_to(SKILL_DIR).as_posix()
+            self.assertNotIn("review-staging.json", md_txt, rel_md)
+            self.assertNotIn("active_stage_subagents", md_txt, rel_md)
 
         for rel_path in (
             "references/playbooks/eval.md",
