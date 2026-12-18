@@ -682,5 +682,56 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertIn(token, review_loop, token)
 
 
+    def test_review_loop_subagent_self_model_attribution_and_personal_repo_priority_contract(self) -> None:
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
+        open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
+
+        for doc_name, txt in (
+            ("SKILL.md", skill_md),
+            ("review-loop.md", review_loop),
+            ("interrogate.md", interrogate),
+        ):
+            self.assertIn("never hardcode `Gemini`", txt, doc_name)
+
+        for doc_name, txt in (
+            ("review-loop.md", review_loop),
+            ("interrogate.md", interrogate),
+        ):
+            self.assertIn("System Prompt", txt, doc_name)
+            self.assertIn("Gemini 4 Carbon", txt, doc_name)
+
+        mode_c_idx = interrogate.index("### Mode C: GitHub Issue Validity & Maintainer Triage Payload")
+        self.assertIn("System Prompt", interrogate[mode_c_idx:])
+
+        self.assertNotIn(
+            "PRs where repository `<owner>` equals `github_login` OR `item.user.login == github_login`",
+            review_loop,
+        )
+        for token in (
+            "Tier 1 (Personal-Repo PRs, `0` debounce)",
+            "`<owner> == github_login`",
+            "Tier 2 (External / Org Self-Authored PRs, `0` debounce)",
+            "`<owner> != github_login` and `item.user.login == github_login`",
+            "Tier 3 (Scoped Issues, `0` debounce)",
+            "Tier 4 (Org / External Non-Owner PRs, quiet-period gated)",
+            "1 -> 2 -> 3 -> 4",
+            "For **Tier 4**",
+            "For **Tier 1** and **Tier 2**",
+            "`item.user.login == github_login`",
+        ):
+            self.assertIn(token, review_loop, token)
+
+        t1_pos = review_loop.index("Tier 1 (Personal-Repo PRs, `0` debounce)")
+        t2_pos = review_loop.index("Tier 2 (External / Org Self-Authored PRs, `0` debounce)")
+        t3_pos = review_loop.index("Tier 3 (Scoped Issues, `0` debounce)")
+        t4_pos = review_loop.index("Tier 4 (Org / External Non-Owner PRs, quiet-period gated)")
+        self.assertLess(t1_pos, t2_pos)
+        self.assertLess(t2_pos, t3_pos)
+        self.assertLess(t3_pos, t4_pos)
+        self.assertIn("Tier-1 personal-repo", open_pr)
+
+
 if __name__ == "__main__":
     unittest.main()
