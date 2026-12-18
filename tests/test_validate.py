@@ -529,16 +529,26 @@ class ValidateSkillTests(unittest.TestCase):
         review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
         babysit = (SKILL_DIR / "references" / "playbooks" / "babysit.md").read_text(encoding="utf-8")
         auto_run = (SKILL_DIR / "references" / "playbooks" / "autonomous-run.md").read_text(encoding="utf-8")
 
         for token in (
-            "1 PR = 1 brand-new read-only invoke_subagent",
+            "1 PR or 1 Issue = 1 brand-new invoke_subagent",
             'statuses=["CONVERSATION_STATUS_ACTIVE"], page_size=100',
             "never cap subagent fan-out at `10`",
             "<!-- gemini-app-pr-review:",
+            "<!-- gemini-app-issue-review:",
             "pull_request_review_write",
             "add_comment_to_pending_review",
+            "add_issue_comment",
+            "watermarks.json",
+            "org_pr_quiet_minutes",
+            "tier ASC",
+            "updated_at ASC",
+            "ask_question",
+            "pr_scopes",
+            "issue_scopes",
             "send_message",
             "CONVERSATION_STATUS_COMPLETED",
             "<ADDITIONAL_METADATA>",
@@ -551,6 +561,11 @@ class ValidateSkillTests(unittest.TestCase):
             "Review: changes-requested",
             "Review: needs-decision",
             "<!-- gemini-app-pr-review:",
+            "Mode C: GitHub Issue Validity & Maintainer Triage Payload",
+            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
+            "## 仓库现状核验",
+            "## 合理性评估",
+            "<!-- gemini-app-issue-review:",
             "references/workflows/blast-radius.md",
             "references/workflows/no-comments.md",
         ):
@@ -558,6 +573,7 @@ class ValidateSkillTests(unittest.TestCase):
 
         self.assertIn("Disposable clean-room subagents (zero reuse, no artificial count cap)", gt)
         self.assertIn("Cross-session control-plane relay (`send_message` fast push + Track B pull safety net)", gt)
+        self.assertIn("Upstream idle-safe `send_message` knock to `pstack review-loop`", open_pr)
         self.assertIn("Review: needs-decision", babysit)
         self.assertIn("max-review-rounds", babysit)
         self.assertIn("Review: needs-decision", auto_run)
@@ -565,6 +581,7 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("review_rounds:", babysit)
         self.assertIn("review_rounds:", auto_run)
         self.assertIn("review.user.login", review_loop)
+        self.assertIn("comment.user.login", review_loop)
         self.assertIn("review.user.login", babysit)
         self.assertIn("review.user.login", auto_run)
         self.assertIn("trigger_description", review_loop)
@@ -576,12 +593,13 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("Gmail-less Track B-only", auto_run)
         self.assertIn("## Session Cleanup Gates", review_loop)
         self.assertIn("woken_conversation_ids", review_loop)
-        self.assertIn("backfill their exact live `title`s", review_loop)
-        self.assertIn("no unread completed `active_stage_subagents` remain", review_loop)
+        self.assertIn("backfill their exact live `title`s", review_loop.lower())
+        self.assertIn("Completed wave convergence (`0` active subagents)", review_loop)
         self.assertIn("do not increment `review_rounds` for `nit`-only polish", babysit)
         smyw = (SKILL_DIR / "references/workflows/show-me-your-work.md").read_text(encoding="utf-8")
         self.assertIn("perpetual `pstack review-loop` patrol clocks", smyw)
         self.assertNotIn("ds_bot_header", review_loop)
+        self.assertNotIn("review-staging.json", review_loop)
         self.assertNotIn(r"\`", review_loop)
         self.assertNotIn(r"\`", interrogate)
 
@@ -608,11 +626,11 @@ class ValidateSkillTests(unittest.TestCase):
             "strictly forbid `execute_bash`, `write_to_file`, `web_browser_agent:actuate`",
             'get_commit(detail="full_patch")',
             "search_code",
+            "search_issues",
             "issue_read",
             "<= 9",
-            "(in-turn conversations:* + invoke_subagent calls already consumed) + (planned Stage 1 shard count) <= 9",
-            "active_scan_mode",
-            "full_truncated",
+            "RESULT: SKIPPED_STALE",
+            "RESULT: SKIPPED_CONVERGED",
             "deferring `last_full_sweep_date` advancement",
             "write_to_file(Overwrite=true)",
         ):
@@ -634,14 +652,16 @@ class ValidateSkillTests(unittest.TestCase):
             "Honest scope & CI reporting",
             "zero GitHub Actions `check_runs`",
             "without citing internal `pstack` principle names",
-            "Zero internal workflow or tooling leakage (hard red line)",
+            "Zero internal workflow or tooling leakage (hard red line, shared by Mode B and Mode C)",
             "Target-code identifier exemption",
+            "zero decorative emojis",
         ):
             self.assertIn(token, interrogate, token)
 
         for token in (
-            "external publication confidentiality and CI honesty rules at draft time",
-            "Main-session pre-publish sanitization gate",
+            "applying external publication confidentiality and CI honesty rules at draft time",
+            "Pre-publish confidentiality & CI honesty gate",
+            "Pre-publish confidentiality & zero-emoji hygiene gate",
             "contradictory CI boilerplate on zero-`check_runs` repositories",
         ):
             self.assertIn(token, review_loop, token)
