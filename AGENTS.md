@@ -11,6 +11,7 @@
 
 - Write for a first-time user with a different account, repository, language, time zone and review setup. Do not turn an individual request, incident, conversation, pet phrase or local workaround into a universal rule. Keep personal preferences in the user’s own configuration or session board.
 - Derive reviewer roles, branch policies, merge authority, filters and notification choices from explicit instructions and verified project settings. An example or installed integration grants no authority. Never infer merge approval from general delegation.
+- Let Gemini choose a repository connector from user intent and available tools. Keep mention rendering in `references/gemini-tools.md` and provider-specific API rules scoped to that provider. Test the required outcome without pinning a display name in prompts.
 - Use placeholders or fictional fixtures for examples, including links, PRs, issue IDs, commits and schedule payloads. Keep required platform identifiers, upstream attribution, licenses and the canonical update source intact.
 - Before committing, check the entire skill (including code fences and templates) for personal identifiers, project-specific bots, hardcoded review conventions and implicit permissions. Test the behavior with no reviewer, one reviewer and multiple independently configured reviewers.
 

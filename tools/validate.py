@@ -56,6 +56,9 @@ FORBIDDEN_DANGLING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 # The update workflow needs the upstream slug for source resolution.
 PROJECT_SOURCE = "klarkxy/gemini-pstack"
 NONPORTABLE_EXAMPLES = (
+    ("fixed repository connector", re.compile(
+        r"(?:@|\[)GitHub MCP Server\b|^\s*@[\w.-]+(?: [\w.-]+)* +@pstack\b", re.I
+    )),
     ("project-specific reviewer", re.compile(r"\b(?:margo|ds[-_ ]?bot)\b", re.I)),
     ("maintainer account", re.compile(r"\bklarkxy\b", re.I)),
     ("personal delegation shortcut", re.compile(r"交给你了|盯到底|全程跟进|过审自动合入")),

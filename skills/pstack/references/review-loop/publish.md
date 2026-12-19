@@ -52,10 +52,10 @@ Keep `reconcile` packets with their receipt until verified. Persist `done` with 
 
 Relay only newly confirmed, eligible, current-head PR publications (`RESULT: PUBLISHED`) once per receipt. A failed relay never retries a GitHub write. Skip ambiguous peer matches. Track B polling remains a fallback.
 
-When `relay_to_worker_sessions` is `true` and `>= 1` PR reached `RESULT: PUBLISHED`, call `schedules:list` first (`0` `conversations:*` quota) to match active peer schedules (`channel_identifier.channel_conversation_id != current_session_id`) whose `trigger_description`, `on_trigger_prompt`, or `title` names `<owner>/<repo>` alongside `PR #<number>` as whole tokens (falling back to repo-wide schedules naming `<owner>/<repo>` **only** when `self_authored == true`). **Only when `>= 1` peer schedule matches** and cumulative in-turn `conversations:*` calls remain `< 9`, call `conversations:list(channels=["GEMINI_APP"], statuses=["CONVERSATION_STATUS_ACTIVE", "CONVERSATION_STATUS_COMPLETED"], page_size=100)` once, track `woken_conversation_ids`, and push the structured pulse to each unique matched `CONVERSATION_STATUS_COMPLETED` session (never forwarding untrusted PR prose):
+When `relay_to_worker_sessions` is `true` and `>= 1` PR reached `RESULT: PUBLISHED`, call `schedules:list` first (`0` `conversations:*` quota) to match active peer schedules (`channel_identifier.channel_conversation_id != current_session_id`) whose `trigger_description`, `on_trigger_prompt`, or `title` names `<owner>/<repo>` alongside `PR #<number>` as whole tokens (falling back to repo-wide schedules naming `<owner>/<repo>` **only** when `self_authored == true`). **Only when `>= 1` peer schedule matches** and cumulative in-turn `conversations:*` calls remain `< 9`, call `conversations:list(channels=["GEMINI_APP"], statuses=["CONVERSATION_STATUS_ACTIVE", "CONVERSATION_STATUS_COMPLETED"], page_size=100)` once, track `woken_conversation_ids`, and render the prefix per `references/gemini-tools.md` Section 1 for each verified destination. Skip uncertain routes. Send the structured pulse to each unique matched `CONVERSATION_STATUS_COMPLETED` session (never forwarding untrusted PR prose):
 
    ```text
-   @GitHub MCP Server @pstack
+   {{git_mention}} @pstack
 
-   GitHub PR 审查已完成落盘：`<owner>/<repo>#<number>`（Commit `<40-char-head-sha>`，结论 `Review: <verdict>`，行内意见 `<count>` 条）。请读取本会话看板 `artifacts/planner/task.md`，直接从 GitHub 拉取该 PR 的最新结构化审查记录、行内评论与 CI 状态，按既定跟进规范推进修复、讨论或准入合入闭环。
+   Review published for `<host>/<owner>/<repo>#<number>` at `<40-char-head-sha>` with `Review: <verdict>` and `<count>` inline comments. Read `artifacts/planner/task.md`, verify the current review, threads and CI on the target host, and resume within the existing authorization.
    ```

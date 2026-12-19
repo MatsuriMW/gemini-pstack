@@ -2,7 +2,7 @@
 
 Mine recurring agent mistakes from durable repository history and encode each class at the highest enforceable structural level so the mistake cannot silently recur.
 
-Read `references/principles.md` (`Encode Lessons in Structure`, `Attack the Premise`, `Build the Lever`, `Subtract Before You Add`, `Test Behavior, Not Implementation`, `Prove It Works`). For all GitHub MCP operations below, follow `references/gemini-tools.md` Sections 1 and 2 (locate the matching `[GitHub MCP Server]` entry, copy its full runtime-scoped name verbatim, expand via `retriever:expand_tools` when deferred, invoke by that same exact full name, and follow Section 2 pagination and large-diff rules).
+Read `references/principles.md` (`Encode Lessons in Structure`, `Attack the Premise`, `Build the Lever`, `Subtract Before You Add`, `Test Behavior, Not Implementation`, `Prove It Works`). For repository operations, follow `references/gemini-tools.md` Sections 1 and 2.
 
 ## Step 1: Mine Recurring Mistake Classes (`>= 2` Occurrences)
 

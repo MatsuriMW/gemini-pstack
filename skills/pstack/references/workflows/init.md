@@ -2,7 +2,7 @@
 
 Bootstrap stateless cloud sessions so future turns start with verified repository invariants, runnable scaffolding, and checked connectivity seams instead of cold-scanning from scratch.
 
-Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Make Operations Idempotent`, `Prove It Works`, `Never Block on the Human`). For all deferred GitHub MCP operations below, follow `references/gemini-tools.md` Section 1 (copy the exact `[GitHub MCP Server]` function name verbatim from `<available_deferred_tools>`, expand via `retriever:expand_tools`, and invoke by that same exact full name). Select the mode matching the request:
+Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Make Operations Idempotent`, `Prove It Works`, `Never Block on the Human`). For repository access, follow `references/gemini-tools.md` Section 1. Select the mode matching the request:
 
 - **Mode A (`Repo Onboarding`)**: onboard an existing `<owner>/<repo>` into persistent memory and align `AGENTS.md`.
 - **Mode B (`Greenfield Bootstrap`)**: create a `0 -> 1` repository with a verified test/validator scaffold before feature code.
@@ -33,8 +33,8 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 
 ## Mode C: Environment & Pipeline Doctor (`pstack doctor`)
 
-1. **GitHub MCP seam**: check whether GitHub MCP tools are active or listed in `<available_deferred_tools>` for the turn (when deferred, expand and invoke the `[GitHub MCP Server]` `get_me` operation by its exact full name per `references/gemini-tools.md` Section 1). When absent in a plain chat turn, confirm reachability via a read-only `@GitHub MCP Server` subagent check (or report `unverified (GitHub MCP inactive in this turn; prefix @GitHub MCP Server to enable)` if `invoke_subagent` is unavailable) and remind that scheduled or delegated GitHub prompts must prefix `@GitHub MCP Server`.
-2. **GitHub-to-Gmail notification seam**: expand `gmail:search_threads` via `retriever:expand_tools` when deferred; if Gmail tools are absent from the environment, report the seam as `unverified (Gmail tools inactive)`. Otherwise run a read-only `gmail:search_threads(query="from:notifications@github.com", pageSize=5)` check: if matching threads exist, report the seam as `connected`; if zero threads appear, report the seam as `unconnected (0 GitHub notification threads found)` and list the optional 3-point GitHub notification setup if the user wants GitHub email notifications in Gmail:
+1. **Repository connector**. Follow `references/gemini-tools.md` Section 1. Check the selected account or repository with a read-only operation (such as GitHub `get_me`). Report what was verified. If unavailable, show the actual mention when known or suggest selecting the connector in Gemini. A successful read proves no write permissions.
+2. **GitHub-to-Gmail notification seam**: skip for other hosts. For GitHub, expand `gmail:search_threads` via `retriever:expand_tools` when deferred; if Gmail tools are absent from the environment, report the seam as `unverified (Gmail tools inactive)`. Otherwise run a read-only `gmail:search_threads(query="from:notifications@github.com", pageSize=5)` check: if matching threads exist, report the seam as `connected`; if zero threads appear, report the seam as `unconnected (0 GitHub notification threads found)` and list the optional 3-point GitHub notification setup if the user wants GitHub email notifications in Gmail:
    - Point GitHub `Settings -> Notifications` default email (and any custom organization routing email) to the connected Gmail address.
    - Enable **Email** under **Participating** and **Watching**.
    - Keep **Include your own updates** disabled to avoid self-notification noise.
