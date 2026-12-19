@@ -47,7 +47,7 @@
 | **设计与评审** | `pstack sharpen <草稿>` (`/sharpen`) | 把粗糙需求打磨成专业、可验证的深层 Prompt（只改词交还，不直接动手改代码） |
 | **设计与评审** | `pstack reframe` / `pstack in-your-own-words` | 提炼领域专业术语与邻近学科先例（`/reframe`），或开建前先做复述确认门禁（`/in-your-own-words`） |
 | **设计与评审** | `pstack review` (`pstack interrogate`, `/interrogate`) | 融合维护者架构方向评估与 3 视角对抗式代码、PR、Issue 或设计挑刺，严守实证门禁 |
-| **设计与评审** | `pstack review-loop` (`/review-loop`) | 引导配置（PR/Issue/仓库/作者范围）、运行、查看或停止统一常驻审查引擎（`watermarks.json` 增量缓存 + 子代理自治直发 + `send_message` 双向唤醒闭环） |
+| **设计与评审** | `pstack review-loop` (`/review-loop`) | 引导配置（PR/Issue/仓库/作者范围）、运行、查看或停止统一常驻审查引擎（`watermarks.json` 增量缓存 + 子代理自治直发 + `send_message` 双向唤醒 + 紧凑表格汇报） |
 | **设计与评审** | `pstack blast-radius` (`/blast-radius`) | 排查改动在 diff 之外可能波及的下游调用，并用运行代码证明核心安全事实 |
 | **构建与队列** | `pstack tdd <描述>` (`/tdd`) | 先写能因预期原因失败的测试，再用最小改动使其变绿，输出修复前后实跑证据 |
 | **构建与队列** | `pstack no-comments` (`/no-comments`) | 独立视角冷审计注释与 lint/类型抑制，顺手根除绕路代码并提议将内部约束编码为类型或测试 |
@@ -64,7 +64,7 @@
 - **零目录膨胀**：仅暴露 1 个顶层 `SKILL.md` 路由入口，其余 `references/` 按需通过 `get_skill_resources` 批量加载。
 - **单文件原则库**：将全部 24 条工程原则与 TypeScript 类型纪律表收敛至单个 `references/principles.md`，取代原先零散的 24 个微型文件。
 - **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），并在无子代理环境下自动回退至单会话分阶段执行。
-- **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式目标/仓库/组织/作者范围初始引导、`watermarks.json` 免扫描子代理头缓存、个人仓严格优先于组织仓自提 PR 的 4 级 `(tier ASC, updated_at ASC)` 天然 FIFO 防饿死调度与静默稳定门禁），由一次性子代理自检自身运行时真实模型署名与防泄露门禁后直接向 GitHub 原子发布 PR 行内评审或 Issue 准入评估评论，并通过双向空闲安全的 `send_message` 打通开发会话与审查会话的秒级握手。
+- **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式目标/仓库/组织/作者范围初始引导、`watermarks.json` 免扫描子代理头缓存、个人仓严格优先于组织仓自提 PR 的 4 级 `(tier ASC, updated_at ASC)` 天然 FIFO 防饿死调度与静默稳定门禁），由一次性子代理自检自身运行时真实模型署名与防泄露门禁后直接向 GitHub 原子发布 PR 行内评审或 Issue 准入评估评论，并通过双向空闲安全的 `send_message` 打通开发会话与审查会话的秒级握手，在聊天中以紧凑 Markdown 表格汇总每轮处理结果。
 - **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及 `/how`、`/why`、`/teach`、`/architect`、`/sharpen`、`/interrogate`、`/review-loop`、`/blast-radius`、`/tdd`、`/no-comments`、`/unslop`、`/bro`、`/man`、`/poteto-help` 等常用独立入口。
 - **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
