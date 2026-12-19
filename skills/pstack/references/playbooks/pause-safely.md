@@ -2,7 +2,7 @@
 
 Suspend mid-task work cleanly at an atomic boundary, persist a durable cloud checkpoint, and hand back a concrete resume-first-action so the next turn or session can continue via `references/playbooks/session-pickup.md` without redoing verified steps.
 
-Read `references/principles.md` (`Make Operations Idempotent`, `Never Block on the Human`, `Guard the Context Window`, `Prove It Works`). For GitHub MCP operations below, follow `references/gemini-tools.md` Sections 1 and 2 (locate the matching `[GitHub MCP Server]` entry, copy its exact full runtime-scoped name verbatim, expand via `retriever:expand_tools` when deferred, and invoke by that same exact full name). For `conversations:*`, `schedules:*`, `manage_task`, `view_file`, and `write_to_file`, invoke their bare tool names directly (expanding deferred `schedules:list` via `retriever:expand_tools` when needed) per `references/gemini-tools.md` Sections 3 through 5.
+Read `references/principles.md` (`Make Operations Idempotent`, `Never Block on the Human`, `Guard the Context Window`, `Prove It Works`). For repository operations, follow `references/gemini-tools.md` Sections 1 and 2. For `conversations:*`, `schedules:*`, `manage_task`, `view_file`, and `write_to_file`, invoke their bare tool names directly (expanding deferred `schedules:list` via `retriever:expand_tools` when needed) per `references/gemini-tools.md` Sections 3 through 5.
 
 ## Trigger Gate: Explicit Pause Only
 

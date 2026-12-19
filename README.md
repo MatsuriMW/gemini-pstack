@@ -14,22 +14,22 @@
 
 ### 前置条件与可选集成
 
-`pstack` 安装后即可开箱使用；连接外部扩展后可解锁 GitHub 仓库读写与后台 PR 自动跟进：
+`pstack` 安装后即可开箱使用；连接代码托管平台后可按权限读写仓库、跟进 PR：
 
 | 能力模块 | 要求级别 | 解锁能力 |
 | :--- | :--- | :--- |
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动常驻审查与无人值守队列 |
+| **代码托管连接器** | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
 | **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
 ## 日常用法（免背命令，自动按意图路由）
 
-绝大多数开发场景下，你不需要记任何子命令。直接在对话开头带上 `@pstack`（涉及读写 GitHub 仓库时同时加上 `@GitHub MCP Server`），用自然语言说清目标与验收标准，`pstack` 内部会自动按意图路由到对应的工程剧本（修 Bug、做新功能、重构、架构设计、查代码机制或历史、性能排查、提 PR 与评审跟进），维护任务看板并按验证阶梯实跑证明：
+直接用 `@pstack` 说清目标仓库、要做什么、怎样算完成。Gemini 会根据仓库地址和可用工具自动按意图路由。如果连接器需要手动启用，从 Gemini 的 `@` 菜单选中它即可。后续任务和定时唤醒需要的前缀由 Gemini 填写。
 
 ```text
-@GitHub MCP Server @pstack 排查 owner/repo 里 WebSocket 断线重连后消息重复投递的根因，补回归测试并提 PR。
-@GitHub MCP Server @pstack 给 owner/repo 设计并实现支持并发限流的批量导出接口，跑通单测后提 PR。
-@GitHub MCP Server @pstack 帮我搞清楚 owner/repo 的权限校验链路是怎么跑的，以及当初为什么拆成两层。
+@pstack 排查 owner/repo 里 WebSocket 断线重连后消息重复投递的根因，补回归测试并提 PR。
+@pstack 给 owner/repo 设计并实现支持并发限流的批量导出接口，跑通单测后提 PR。
+@pstack 帮我搞清楚 owner/repo 的权限校验链路是怎么跑的，以及当初为什么拆成两层。
 ```
 
 ## 高频主动口令（只需记住这 7 项）
@@ -39,7 +39,7 @@
 | 场景 | 常用口令 | 为什么值得记 |
 | :--- | :--- | :--- |
 | **接入与初始化** | `@pstack init [<owner>/<repo>]` | 新仓库首次接入（对齐 `AGENTS.md` 与记忆卡）或 `0 -> 1` 脚手架初始化 |
-| **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检 GitHub MCP 与 Gmail 连通性 |
+| **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检仓库连接器与适用的邮件通知 |
 | **常驻自动审查** | `@pstack review-loop` | 引导配置（PR/Issue/仓库/作者范围）并启动、查看或停止统一常驻审查引擎（双向唤醒 + 紧凑表格汇报） |
 | **批量推队列** | `@pstack queue` | 对明确分配且互不依赖的工作，默认同时推进最多 3 项。等待 CI 或审查时继续其他任务，转正式和合入分别需要授权。 |
 | **单次深度挑刺** | `@pstack review` | 对指定 PR、Issue、分支或设计方案做一次维护者方向评估与 3 视角对抗式挑刺 |
@@ -71,7 +71,7 @@
 
 </details>
 
-升级后在原巡检对话运行 `@GitHub MCP Server @pstack review-loop status`（只读），核对范围和定时器。需要立即处理时用 `review-loop run`，它会迁移旧看板并可能发布真实评审。请勿为同一范围再开巡检。写入结果不确定时先核对 GitHub 回执，修复权限后可用 `review-loop run retry owner/repo#123` 单独恢复。
+升级后在原巡检对话运行 `@pstack review-loop status`（只读），核对范围和定时器。需要立即处理时用 `review-loop run`，它会迁移旧看板并可能发布真实评审。请勿为同一范围再开巡检。写入结果不确定时先核对 GitHub 回执，修复权限后可用 `review-loop run retry owner/repo#123` 单独恢复。
 
 <details>
 <summary><strong>展开查看 Gemini App 适配架构、39 文件目录结构与本地校验</strong></summary>

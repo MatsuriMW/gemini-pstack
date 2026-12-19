@@ -54,13 +54,11 @@ Run all four read-only checks below so the user knows immediately what works out
 2. **Check 2: Cloud Sandbox Toolchain `python3` & `diff3` (Required for L2 checks and 3-way updates)**
    - **Verify**: run `python3 --version` and `diff3 --version` in `execute_bash`.
    - **If `diff3` is missing**: note that core workflows still work and `diffutils` can be installed on demand in the sandbox (`sudo apt-get update && sudo apt-get install -y diffutils`) if `pstack update` ever needs three-way file merging.
-3. **Check 3: GitHub MCP Server Connection (Recommended for repo reads, branches, PRs, and queues)**
-   - **Verify**: inspect active tool declarations and `<available_deferred_tools>` for `[GitHub MCP Server]` entries. If present, expand the `[GitHub MCP Server]` `get_me` tool via `retriever:expand_tools` and call it to confirm the authenticated GitHub username. If absent in this plain chat turn and `invoke_subagent` is available, dispatch one brief read-only subagent starting with `@GitHub MCP Server` on line 1 to check whether GitHub MCP is connected for `@GitHub MCP Server` turns; otherwise mark as `Not detected in this turn`.
-   - **If missing or unconnected, teach the user step by step**:
-     1. Open Gemini App **Settings -> Connected Apps / Extensions (MCP Servers)**.
-     2. Connect **GitHub MCP Server** and complete GitHub OAuth sign-in for the repositories you want `pstack` to inspect or update.
-     3. Prefix GitHub-bound prompts with `@GitHub MCP Server` (for example: `@GitHub MCP Server @pstack init <owner>/<repo>`). For unattended `pstack review-loop` patrols, set `pull_request_review_write`, `add_comment_to_pending_review`, and `add_issue_comment` to **Always allow** (`始终允许`) under GitHub MCP Server tool permissions. Note that GitHub OAuth tokens without `workflow` scope cannot push `.github/workflows/*` directly; `pstack` automatically hands off verified workflow YAML for local commit when needed.
+3. **Check 3: Repository connector (Recommended for repository access)**
+   - Follow the installed skill's `references/gemini-tools.md` Section 1. Match the user's chosen connector or target repository to available tools. Verify access with a read-only identity or repository lookup (for example, GitHub `get_me`). The skill's download source does not select the user's Git host.
+   - If a required connector is missing, explain how to select it from Gemini's connected apps. Report ambiguous or unavailable connections as unverified. Keep installation independent of repository access.
 4. **Check 4: Google Workspace Gmail & GitHub Notification Seam (Optional, for background PR/CI wakeups)**
+   - Skip this GitHub-specific check for other hosts.
    - **Verify**: check `<available_deferred_tools>` for `gmail:search_threads`. If absent, mark as `Optional: Gmail extension inactive`. If present, expand `gmail:search_threads` via `retriever:expand_tools` and run a strictly read-only check `gmail:search_threads(query="from:notifications@github.com", pageSize=5)` (report `Connected` when `>= 1` thread is found, or `Optional: 0 GitHub notification emails found` when empty).
    - **If inactive or empty, teach the user step by step** (clarifying that all interactive `pstack` commands work without Gmail; this seam is only needed for unattended `pstack babysit` and `pstack queue` email wakeups):
      1. Enable **Google Workspace (Gmail)** in Gemini App **Settings -> Connected Apps**.
@@ -72,6 +70,6 @@ Run all four read-only checks below so the user knows immediately what works out
 Present a clean summary in the user's language containing:
 
 - Installation or update status (`created`, `updated`, or `already up to date`) with the source repository and 8-character commit SHA;
-- A compact 4-row self-check status table covering **Skill Package**, **Sandbox (`python3` + `diff3`)**, **GitHub MCP Server**, and **GitHub-to-Gmail Notifications**;
+- A compact 4-row self-check status table covering **Skill Package**, **Sandbox (`python3` + `diff3`)**, **Repository connector**, and **GitHub-to-Gmail Notifications**;
 - Clear, numbered setup instructions **only** for items that were missing or unconnected (skip boilerplate tutorials for items that already passed);
-- Three ready-to-run starter prompts: `pstack help`, `@GitHub MCP Server @pstack init <owner>/<repo>`, and `pstack update check`.
+- Offer `pstack help`, `@pstack init <owner>/<repo>` and `pstack update check`. Fill the repository and any required connector mention for the init prompt when known. Otherwise show it as an example.
