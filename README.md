@@ -2,7 +2,7 @@
 
 简体中文 | [English](README.en.md)
 
-将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 级运行时验证阶梯（`Prove It Works`）、跨回合持久化会话看板、统一 PR 与 Issue 常驻审查及双向跨会话唤醒引擎（`pstack review-loop`），以及基于 `diff3 -m` 保留本地定制的三路技能升级。
+将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 级运行时验证阶梯（`Prove It Works`）、跨回合持久化会话看板、统一 PR 与 Issue 常驻审查引擎，以及基于 `diff3 -m` 保留本地定制的三路技能升级。
 
 ## 一键安装（复制一句话发给你的 Gemini App）
 
@@ -12,50 +12,69 @@
 请读取 https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md 并按步骤帮我安装或更新 pstack 技能，完成后运行环境自检，如果有未配置或缺失的项请一步步教我怎么补齐。
 ```
 
-后续如需检查或同步上游更新（同时无损保留你在本地对技能所做的修改），只需发送 `@pstack update check` 或 `@pstack update`。
+### 前置条件与可选集成
 
-## 前置条件与可选集成
-
-`pstack` 安装后即可在 Gemini App 中开箱使用；连接外部扩展后可解锁 GitHub 仓库读写与后台 PR 自动跟进：
+`pstack` 安装后即可开箱使用；连接外部扩展后可解锁 GitHub 仓库读写与后台 PR 自动跟进：
 
 | 能力模块 | 要求级别 | 解锁能力 |
 | :--- | :--- | :--- |
-| **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、在 `pstack update` 时执行 `diff3 -m` 三路合并 |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动 `pstack init`、`pstack review-loop`、`pstack babysit` 与 `pstack queue` |
-| **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒跟进（未配置时不影响全部交互式命令与 `review-loop` 定时引擎） |
+| **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
+| **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动常驻审查与无人值守队列 |
+| **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
-你可以随时发送 `@pstack doctor` 重新检查 GitHub MCP 与 Gmail 通知链路的连通状态。
+## 日常用法（免背命令，自动按意图路由）
 
-## 命令速查表（`pstack help` / `/poteto-help`）
+绝大多数开发场景下，你不需要记任何子命令。直接在对话开头带上 `@pstack`（涉及读写 GitHub 仓库时同时加上 `@GitHub MCP Server`），用自然语言说清目标与验收标准，`pstack` 内部会自动按意图路由到对应的工程剧本（修 Bug、做新功能、重构、架构设计、查代码机制或历史、性能排查、提 PR 与评审跟进），维护任务看板并按验证阶梯实跑证明：
 
-做开发任务时，直接在对话开头加上 `@pstack` 或 `/poteto-mode`（涉及读写 GitHub 仓库时同时加上 `@GitHub MCP Server`），只写清目标与完成标准即可自动匹配流程；想单独点名某项能力时，`pstack <命令>` 与上游原版 `/<命令>` 斜杠写法均可互换调用：
+```text
+@GitHub MCP Server @pstack 排查 owner/repo 里 WebSocket 断线重连后消息重复投递的根因，补回归测试并提 PR。
+@GitHub MCP Server @pstack 给 owner/repo 设计并实现支持并发限流的批量导出接口，跑通单测后提 PR。
+@GitHub MCP Server @pstack 帮我搞清楚 owner/repo 的权限校验链路是怎么跑的，以及当初为什么拆成两层。
+```
+
+## 高频主动口令（只需记住这 7 项）
+
+只有“不主动点名不会建立常驻/管理机制”或“对话中顺手救场极省事”的入口才值得单独调用（`pstack <命令>` 与 `/<命令>` 斜杠写法均可互换）：
+
+| 场景 | 常用口令 | 为什么值得记 |
+| :--- | :--- | :--- |
+| **接入与初始化** | `@pstack init [<owner>/<repo>]` | 新仓库首次接入（对齐 `AGENTS.md` 与记忆卡）或 `0 -> 1` 脚手架初始化 |
+| **升级与自检** | `@pstack update` / `@pstack doctor` | 通过 `diff3 -m` 无损同步最新 `pstack`（可加 `check` 只检查），或自检 GitHub MCP 与 Gmail 连通性 |
+| **常驻自动审查** | `@pstack review-loop` | 引导配置（PR/Issue/仓库/作者范围）并启动、查看或停止统一常驻审查引擎（双向唤醒 + 紧凑表格汇报） |
+| **批量推队列** | `@pstack queue` | 无人值守连续推进多 PR / Issue 队列直至审查修复与合入闭环 |
+| **单次深度挑刺** | `@pstack review` | 对指定 PR、Issue、分支或设计方案做一次维护者方向评估与 3 视角对抗式挑刺 |
+| **把代码讲透** | `@pstack teach <模块/改动>` | 融合运行机制、演进历史与分步递进图表，用平实语言把复杂子系统或改动彻底讲透 |
+| **对话救场快键** | `pstack bro` / `pstack man` / `pstack help [<场景>]` | `bro` 零工具调用说人话重讲；`man` 在上一条跑偏或过度设计时一句话认栽止损；`help` 按场景生成现成 Prompt |
+
+## 进阶命令与架构参考
+
+平时交由自动路由即可；当你想强制锁定某一个单步流程，或想查阅 Gemini App 适配原理与仓库目录结构时，可展开下方参考面板：
+
+<details>
+<summary><strong>展开查看其余显式子命令速查表（按需点名）</strong></summary>
 
 | 分类 | 命令（兼容 `/命令`） | 用途 |
 | :--- | :--- | :--- |
-| **会话与环境** | `pstack help [<场景>]` (`/poteto-help`) | 无参打印命令速查表；传入场景则推荐最匹配的流程并生成可直接发送的 Prompt（不直接耗费 token 开跑） |
-| **会话与环境** | `pstack status` (`pstack board`) | 纯只读查看当前会话 `task.md` 看板、跟踪 PR 的状态/CI 以及活跃定时监听 |
-| **会话与环境** | `pstack update` (`pstack update check`) | 检查或从 GitHub 默认分支同步 `pstack` 更新，通过 `diff3 -m` 保留本地修改 |
-| **会话与环境** | `pstack init [<owner>/<repo>]` / `pstack doctor` | 仓库接入引导（对齐 `AGENTS.md` 与记忆卡）、`0 -> 1` 脚手架初始化，或执行环境自检 |
-| **会话与环境** | `pstack pause` / `pstack resume` | 在原子边界干净暂停并持久化检查点，或从既有轨迹恢复任务且跳过已验证步骤 |
-| **理解与表达** | `pstack how <问题>` (`/how`) | 顺着当前代码讲清楚子系统运作机制、数据流与模块分层归属 |
-| **理解与表达** | `pstack why <问题>` (`/why`) | 查阅引入与演进的提交/PR 讨论历史，解释当初为什么这么设计并区分史料与推断 |
-| **理解与表达** | `pstack teach <模块/改动>` (`/teach`) | 融合 `how` + `why` 与分步递进图表，用平实语言把复杂子系统或改动彻底讲透 |
-| **理解与表达** | `pstack bro` (`/bro`) | 零工具调用，把上一条太学术或太绕的技术回复用接地气的大白话简明重讲一遍 |
-| **理解与表达** | `pstack man` (`/man`) | 零工具调用，“Man, what can I say”无语键：严禁客服式滑跪道歉，自查上一条离谱或过度设计在哪，一句话认栽并给最干脆的修正或止损方案 |
-| **理解与表达** | `pstack unslop` (`/unslop`) | 按 Unslop 过滤规则清理文档、草稿或回复里的 AI 腔调、空话与禁用标点 |
-| **设计与评审** | `pstack arch <需求>` (`/architect`) / `pstack plan` | 写跨边界代码前先定类型接口与模块形状，或编写可审计的多 PR 演进路线图 |
-| **设计与评审** | `pstack sharpen <草稿>` (`/sharpen`) | 把粗糙需求打磨成专业、可验证的深层 Prompt（只改词交还，不直接动手改代码） |
-| **设计与评审** | `pstack reframe` / `pstack in-your-own-words` | 提炼领域专业术语与邻近学科先例（`/reframe`），或开建前先做复述确认门禁（`/in-your-own-words`） |
-| **设计与评审** | `pstack review` (`pstack interrogate`, `/interrogate`) | 融合维护者架构方向评估与 3 视角对抗式代码、PR、Issue 或设计挑刺，严守实证门禁 |
-| **设计与评审** | `pstack review-loop` (`/review-loop`) | 引导配置（PR/Issue/仓库/作者范围）、运行、查看或停止统一常驻审查引擎（`watermarks.json` 增量缓存 + 子代理自治直发 + `send_message` 双向唤醒 + 紧凑表格汇报） |
-| **设计与评审** | `pstack blast-radius` (`/blast-radius`) | 排查改动在 diff 之外可能波及的下游调用，并用运行代码证明核心安全事实 |
-| **构建与队列** | `pstack tdd <描述>` (`/tdd`) | 先写能因预期原因失败的测试，再用最小改动使其变绿，输出修复前后实跑证据 |
-| **构建与队列** | `pstack no-comments` (`/no-comments`) | 独立视角冷审计注释与 lint/类型抑制，顺手根除绕路代码并提议将内部约束编码为类型或测试 |
-| **构建与队列** | `pstack pr` / `pstack babysit` / `pstack queue` | 提交前审计并创建结构化 PR + 挂载会话监听、分诊回复评审线程与 CI、或无人值守推进多 PR 队列 |
-| **优化与元工作流** | `pstack correct` / `pstack hillclimb` | 从历史 PR 挖掘重复错误固化为结构检查（`/correct`），或基于冻结基准做多轮指标爬山 |
-| **优化与元工作流** | `pstack eval` / `pstack no-prose` / `pstack reflect` | 运行双盲技能/提示词 A/B 评测、审计并消融代理文档赘述、将对话经验沉淀回现有技能 |
+| **会话看板与断点** | `pstack status` (`pstack board`) | 纯只读查看当前会话 `task.md` 看板、跟踪 PR 的状态/CI 以及活跃定时监听 |
+| **会话看板与断点** | `pstack pause` / `pstack resume` | 在原子边界干净暂停并持久化检查点，或从既有轨迹恢复任务且跳过已验证步骤 |
+| **源码溯源与文风** | `pstack how <问题>` / `pstack why <问题>` | 单独拆看当前代码运行机制与数据流（`how`），或查阅引入与演进的提交/PR 历史（`why`） |
+| **源码溯源与文风** | `pstack unslop` (`/unslop`) | 按 Unslop 过滤规则清理文档、草稿或回复里的 AI 腔调、空话与禁用标点 |
+| **架构与提示词深化** | `pstack arch <需求>` (`/architect`) / `pstack plan` | 写跨边界代码前先定类型接口与模块形状，或只编写可审计的多 PR 演进路线图 |
+| **架构与提示词深化** | `pstack sharpen <草稿>` (`/sharpen`) | 把粗糙需求打磨成专业、可验证的深层 Prompt（只改词交还，不直接动手改代码） |
+| **架构与提示词深化** | `pstack reframe` / `pstack in-your-own-words` | 提炼领域专业术语与邻近学科先例（`/reframe`），或开建前先做复述确认门禁（`/in-your-own-words`） |
+| **架构与提示词深化** | `pstack blast-radius` (`/blast-radius`) | 排查改动在 diff 之外可能波及的下游调用，并用运行代码证明核心安全事实 |
+| **单步构建与交付** | `pstack tdd <描述>` (`/tdd`) | 强制执行“先写预期失败测试 -> 最小改动变绿”的红绿回归循环 |
+| **单步构建与交付** | `pstack no-comments` (`/no-comments`) | 独立视角冷审计注释与 lint/类型抑制，顺手根除绕路代码并提议将内部约束编码为类型或测试 |
+| **单步构建与交付** | `pstack pr` / `pstack babysit` | 提交前审计并创建结构化 PR + 挂载会话监听（`pr`），或单次分诊回复评审线程与 CI（`babysit`） |
+| **技能打磨与评测** | `pstack correct` / `pstack hillclimb` | 从历史 PR 挖掘重复错误固化为结构检查（`/correct`），或基于冻结基准做多轮指标爬山 |
+| **技能打磨与评测** | `pstack eval` / `pstack no-prose` / `pstack reflect` | 运行双盲技能/提示词 A/B 评测、审计并消融代理文档赘述、将对话经验沉淀回现有技能 |
 
-## 为什么专门适配 Gemini App
+</details>
+
+<details>
+<summary><strong>展开查看 Gemini App 适配架构、36 文件目录结构与本地校验</strong></summary>
+
+### 为什么专门适配 Gemini App
 
 上游 `pstack` 面向本地 IDE 工作区设计（依赖 `~/.cursor/plugins/`、本地 `git worktree` 并发扇出、多厂商模型标识与本地 Bun 守护脚本），拆分为 60 个独立技能目录。若直接将 60 个顶层技能导入 Gemini App，不仅会严重挤占每轮对话的技能目录上下文，还会留下大量指向本地专属工具的失效引用。
 
@@ -65,19 +84,19 @@
 - **单文件原则库**：将全部 24 条工程原则与 TypeScript 类型纪律表收敛至单个 `references/principles.md`，取代原先零散的 24 个微型文件。
 - **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），并在无子代理环境下自动回退至单会话分阶段执行。
 - **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式目标/仓库/组织/作者范围初始引导、`watermarks.json` 免扫描子代理头缓存、个人仓严格优先于组织仓自提 PR 的 4 级 `(tier ASC, updated_at ASC)` 天然 FIFO 防饿死调度与静默稳定门禁），由一次性子代理自检自身运行时真实模型署名与防泄露门禁后直接向 GitHub 原子发布 PR 行内评审或 Issue 准入评估评论，并通过双向空闲安全的 `send_message` 打通开发会话与审查会话的秒级握手，在聊天中以紧凑 Markdown 表格汇总每轮处理结果。
-- **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及 `/how`、`/why`、`/teach`、`/architect`、`/sharpen`、`/interrogate`、`/review-loop`、`/blast-radius`、`/tdd`、`/no-comments`、`/unslop`、`/bro`、`/man`、`/poteto-help` 等常用独立入口。
+- **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及全部常用 `/命令` 斜杠入口。
 - **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
 
-## 仓库目录结构
+### 仓库目录结构
 
 ```text
 .gitignore                                # Python 字节码与缓存忽略规则
 AGENTS.md                                 # 面向编码代理的仓库结构不变式
 INSTALL.md                                # 供 Gemini App 读取执行的自治安装与环境自检手册
 LICENSE                                   # MIT 开源许可证
-README.md                                 # 默认简体中文版项目说明、一键安装与命令指南
-README.en.md                              # 英文版项目说明、一键安装与命令指南
+README.md                                 # 默认简体中文版项目说明、一键安装与高频指南
+README.en.md                              # 英文版项目说明、一键安装与高频指南
 skills/pstack/
 ├── SKILL.md                              # 顶层路由、原语映射表、子代理契约与命令速查表
 └── references/
@@ -124,7 +143,7 @@ tests/
 └── test_validate.py                      # 校验器、根目录双语文档卫生与打包技能的单元测试套件
 ```
 
-## 本地开发与校验
+### 本地开发与校验
 
 使用 Python 3.10+ 运行零第三方依赖的结构校验器与单元测试套件：
 
@@ -132,6 +151,8 @@ tests/
 python3 tools/validate.py
 python3 -m unittest discover -s tests -v
 ```
+
+</details>
 
 ## 开源协议
 
