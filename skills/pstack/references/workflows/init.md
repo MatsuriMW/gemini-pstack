@@ -6,7 +6,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 
 - **Mode A (`Repo Onboarding`)**: onboard an existing `<owner>/<repo>` into persistent memory and align `AGENTS.md`.
 - **Mode B (`Greenfield Bootstrap`)**: create a `0 -> 1` repository with a verified test/validator scaffold before feature code.
-- **Mode C (`Environment Doctor`)**: verify GitHub MCP and GitHub-to-Gmail notification connectivity when invoked with no target repository (`pstack init` or `pstack doctor`).
+- **Mode C (`Environment Doctor`)**: check GitHub MCP, GitHub-to-Gmail notifications and optionally LocalMCP when invoked with no target repository (`pstack init` or `pstack doctor`).
 
 ## Mode A: Repo Onboarding (`init <owner>/<repo>`)
 
@@ -38,6 +38,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
    - Point GitHub `Settings -> Notifications` default email (and any custom organization routing email) to the connected Gmail address.
    - Enable **Email** under **Participating** and **Watching**.
    - Keep **Include your own updates** disabled to avoid self-notification noise.
+3. **LocalMCP (opt-in)**. Only when the user selects `@LocalMCP` for this check, call just its read-only `computer_status` per `references/gemini-tools.md` Section 1. Report reachability and whether shell support is advertised. If absent or denied, report unverified. Skip file reads and commands, and never count discovery as L1 proof.
 
 ## Reply Contract
 

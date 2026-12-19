@@ -78,7 +78,7 @@ Parent and child sessions do not share `/working_dir` files, and subagents canno
 
 Before declaring any code, fix, refactor, or design check complete, reach the highest feasible tier and state which tier ran:
 
-1. **L1 Local Bridge Execution**: When a connected local execution bridge (such as `coding-tools-mcp` or a local executor queue) is active in the session, run the repository's real `typecheck`, `test`, and `build` suite (or headless browser check) and cite the exit code and output.
+1. **L1 Local Bridge Execution**: When authorized to execute in the target checkout via a connected bridge (`coding-tools-mcp`, LocalMCP, or a local executor queue), follow `references/gemini-tools.md` Section 1 and run the repository's real `typecheck`, `test`, and `build` suite (or headless browser check) and cite the exit code and output.
 2. **L2 Cloud Sandbox Slice (Default Mandatory Minimum)**: Pull the touched files and dependencies into `/tmp/pstack-verify/` and run a minimal reproduction script, unit test, or old-vs-new output equivalence check via `execute_bash`. Paste actual command output.
 3. **L3 Remote Branch & GitHub Actions CI**: For cross-package builds too heavy for the sandbox, run L2 on the local logic slice first, push to an isolated feature branch / PR, and inspect CI via the expanded GitHub MCP `pull_request_read` operation (`method="get_status"` and `method="get_check_runs"`).
 4. **L4 Explicit Static-Only Disclosure**: When proprietary credentials, hardware, or closed dependencies block L1 through L3, label the verification `UNPROVEN AT RUNTIME (Static Trace Only: <blocker>)` and provide the exact local command for the user to run.
@@ -93,7 +93,7 @@ Both `pstack <command>` and upstream slash forms (`/<command>`) work interchange
 | **Session & Setup** | `pstack status` (`pstack board`) | Strictly read-only inspection of `task.md`, tracked PR metadata/CI, and active session schedules (zero writes or schedule retirement) |
 | **Session & Setup** | `pstack resume` / `pstack pause` | Resume mid-task from durable trails (`references/playbooks/session-pickup.md`) or checkpoint cleanly (`references/playbooks/pause-safely.md`) |
 | **Session & Setup** | `pstack update` (`pstack update check`) | Check or sync `pstack` from GitHub default branch with `diff3 -m` preservation of local edits (`references/workflows/update.md`) |
-| **Session & Setup** | `pstack init [<owner>/<repo>]` / `pstack doctor` | Onboard repo `AGENTS.md` + memory, bootstrap `0 -> 1` scaffold, or verify GitHub/Gmail seams (`references/workflows/init.md`) |
+| **Session & Setup** | `pstack init [<owner>/<repo>]` / `pstack doctor` | Onboard repo `AGENTS.md` + memory, bootstrap `0 -> 1` scaffold, or check GitHub/Gmail and optional `@LocalMCP` connectivity (`references/workflows/init.md`) |
 | **Understand & Communicate** | `pstack how` (`/how`) / `pstack why` (`/why`) | Explain current subsystem runtime flow and ownership (`how`) or trace historical commits/PR rationale (`why`) (`references/playbooks/investigation.md`) |
 | **Understand & Communicate** | `pstack teach` (`/teach`) | Blend `how` + `why` with incremental build-up diagrams into a plain-language walkthrough (`references/workflows/teach.md`) |
 | **Understand & Communicate** | `pstack bro` (`/bro`) | Restate the previous dense or technical reply in plain, jargon-free human language (zero tool calls) |

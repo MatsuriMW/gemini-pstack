@@ -20,6 +20,7 @@
 | :--- | :--- | :--- |
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
 | **GitHub MCP Server (`@GitHub MCP Server`)** | **推荐** | 读写 GitHub 仓库、创建分支、提交 PR，驱动常驻审查与无人值守队列 |
+| **[LocalMCP](https://github.com/ssesweb/local-mcp) (`@LocalMCP`)** | **可选** | 在授权目录内读取源码。获得执行授权后，可在本机运行测试和构建（L1）。用 `@LocalMCP @pstack doctor` 只读检查连接 |
 | **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
 ## 日常用法（免背命令，自动按意图路由）
