@@ -446,22 +446,52 @@ class ValidateSkillTests(unittest.TestCase):
         ):
             self.assertIn(required_anchor, install_txt, required_anchor)
 
-    def test_localmcp_optional_bridge(self) -> None:
-        for name, label in (("README.md", "可选"), ("README.en.md", "Optional")):
+
+    def test_localmcp_recommended_peer_connector(self) -> None:
+        for name, label in (("README.md", "**推荐**"), ("README.en.md", "**Recommended**")):
             rows = (REPO_ROOT / name).read_text(encoding="utf-8").splitlines()
-            matches = [row for row in rows if "https://github.com/ssesweb/local-mcp" in row]
+            matches = [row for row in rows if "https://github.com/ssesweb/local-mcp" in row and row.startswith("|")]
             self.assertEqual(len(matches), 1, name)
-            for token in (label, "@LocalMCP", "L1"):
+            for token in (label, "LocalMCP", "L1"):
                 self.assertIn(token, matches[0], name)
 
+        install_txt = (REPO_ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        for token in ("https://github.com/ssesweb/local-mcp", "computer_status", "capabilities.unsafeShell"):
+            self.assertIn(token, install_txt, token)
+
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(skill, r"Local repo \+ terminal.*LocalMCP")
         self.assertRegex(skill, r"L1 Local Bridge Execution.*LocalMCP")
+
         doctor = (SKILL_DIR / "references/workflows/init.md").read_text(encoding="utf-8")
-        self.assertRegex(doctor, r"LocalMCP.*computer_status")
+        for token in ("LocalMCP workspace connector (Recommended)", "computer_status",
+                      "capabilities.shell", "capabilities.unsafeShell"):
+            self.assertIn(token, doctor, token)
+
         tools = (SKILL_DIR / "references/gemini-tools.md").read_text(encoding="utf-8")
-        bridge = tools.partition("### LocalMCP")[2].partition("\n##")[0]
-        for token in ("allowedRoots", "capabilities.shell", "read_file", "run_command",
-                      "cwd", "capabilities.unsafeShell", "exitCode", "timedOut", "L2"):
+        bridge = tools.partition("### LocalMCP Workspace & Multi-Agent Connector")[2].partition("\n## ")[0]
+        for token in (
+            "https://github.com/ssesweb/local-mcp",
+            "computer_status",
+            "allowedRoots",
+            "search_files",
+            "read_file",
+            "apply_patch",
+            "edit_file",
+            "write_file",
+            "code_diagnostics",
+            "run_command",
+            "run_shell",
+            "capabilities.shell",
+            "capabilities.unsafeShell",
+            "cwd",
+            "agent_list",
+            "agent_dispatch",
+            "agent_result",
+            "exitCode",
+            "timedOut",
+            "review-loop.md",
+        ):
             self.assertIn(token, bridge, token)
 
     def test_repository_prompts_use_resolved_mentions(self) -> None:
