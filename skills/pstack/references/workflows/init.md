@@ -6,7 +6,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
 
 - **Mode A (`Repo Onboarding`)**: onboard an existing `<owner>/<repo>` into persistent memory and align `AGENTS.md`.
 - **Mode B (`Greenfield Bootstrap`)**: create a `0 -> 1` repository with a verified test/validator scaffold before feature code.
-- **Mode C (`Environment Doctor`)**: check GitHub MCP, GitHub-to-Gmail notifications and optionally LocalMCP when invoked with no target repository (`pstack init` or `pstack doctor`).
+- **Mode C (`Environment Doctor`)**: check the repository connector and applicable optional integrations when invoked with no target repository (`pstack init` or `pstack doctor`).
 
 ## Mode A: Repo Onboarding (`init <owner>/<repo>`)
 

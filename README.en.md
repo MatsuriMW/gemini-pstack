@@ -20,8 +20,8 @@ Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and
 | :--- | :--- | :--- |
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during upgrades |
 | **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives perpetual review loops and queues |
-| **[LocalMCP](https://github.com/ssesweb/local-mcp) (`@LocalMCP`)** | **Optional** | Read source in an authorized checkout. With execution permission, run L1 tests and builds locally. Use `@LocalMCP @pstack doctor` for a read-only connection check |
 | **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (not required for interactive tasks or time-based patrol) |
+| **[LocalMCP](https://github.com/ssesweb/local-mcp) (`@LocalMCP`)** | **Optional** | Read source in an authorized checkout. With execution permission, run L1 tests and builds locally. Use `@LocalMCP @pstack doctor` for a read-only connection check |
 
 ## Everyday Usage (Zero Subcommands Needed)
 

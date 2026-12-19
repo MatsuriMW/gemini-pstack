@@ -93,7 +93,7 @@ Both `pstack <command>` and upstream slash forms (`/<command>`) work interchange
 | **Session & Setup** | `pstack status` (`pstack board`) | Strictly read-only inspection of `task.md`, tracked PR metadata/CI, and active session schedules (zero writes or schedule retirement) |
 | **Session & Setup** | `pstack resume` / `pstack pause` | Resume mid-task from durable trails (`references/playbooks/session-pickup.md`) or checkpoint cleanly (`references/playbooks/pause-safely.md`) |
 | **Session & Setup** | `pstack update` (`pstack update check`) | Check or sync `pstack` from GitHub default branch with `diff3 -m` preservation of local edits (`references/workflows/update.md`) |
-| **Session & Setup** | `pstack init [<owner>/<repo>]` / `pstack doctor` | Onboard repo `AGENTS.md` + memory, bootstrap `0 -> 1` scaffold, or check GitHub/Gmail and optional `@LocalMCP` connectivity (`references/workflows/init.md`) |
+| **Session & Setup** | `pstack init [<owner>/<repo>]` / `pstack doctor` | Onboard repo `AGENTS.md` + memory, bootstrap `0 -> 1` scaffold, or check the repository connector and optional integrations (`references/workflows/init.md`) |
 | **Understand & Communicate** | `pstack how` (`/how`) / `pstack why` (`/why`) | Explain current subsystem runtime flow and ownership (`how`) or trace historical commits/PR rationale (`why`) (`references/playbooks/investigation.md`) |
 | **Understand & Communicate** | `pstack teach` (`/teach`) | Blend `how` + `why` with incremental build-up diagrams into a plain-language walkthrough (`references/workflows/teach.md`) |
 | **Understand & Communicate** | `pstack bro` (`/bro`) | Restate the previous dense or technical reply in plain, jargon-free human language (zero tool calls) |
