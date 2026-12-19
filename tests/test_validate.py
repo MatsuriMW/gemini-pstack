@@ -733,5 +733,33 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("Tier-1 personal-repo", open_pr)
 
 
+    def test_review_loop_markdown_table_chat_delivery_contract(self) -> None:
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        readme_zh = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
+
+        for banned in (
+            "1-line minimalist chat telemetry",
+            "no multi-row Markdown status tables",
+            "## Minimalist Chat Delivery Contract",
+        ):
+            self.assertNotIn(banned, review_loop, banned)
+
+        for required in (
+            "## Chat Delivery Contract",
+            "<= 5",
+            "[<owner>/<repo>#<number>](https://github.com/<owner>/<repo>/",
+            "| 对象 | 类型 | 提交 / 水位 | 结论 | 说明 |",
+            "summary=",
+            "single-line-report `on_trigger_prompt`",
+            "无待审 PR 或 Issue",
+            "zero empty Markdown table",
+        ):
+            self.assertIn(required, review_loop, required)
+
+        self.assertIn("紧凑表格汇报", readme_zh)
+        self.assertIn("compact Markdown table reports", readme_en)
+
+
 if __name__ == "__main__":
     unittest.main()
