@@ -97,7 +97,7 @@ Requires `[GitHub MCP Server]` mounted in the current turn (zero scan subagents 
 
 1. **Compute deterministic scan window, anchor `loop_boot_at` & parse wake knocks**:
    - **Anti-compaction invariant**: never trust context-compaction summaries claiming any scope had "no new PRs/Issues", and never invent ad-hoc short `updated:>=` cutoffs. Always query live GitHub indexes and reconcile every key against `artifacts/planner/watermarks.json`.
-   - Read `artifacts/planner/watermarks.json` via `view_file` (defaulting to `{}`). Set `loop_boot_at = <now_iso>` whenever `watermarks.json` is empty (`{}`), and preserve existing `loop_boot_at` whenever `watermarks.json` is non-empty.
+   - Read `artifacts/planner/watermarks.json` via `view_file` (defaulting to `{}`). Preserve any valid ISO-8601 `loop_boot_at` already recorded in `task.md` so empty-cache retries or `skipped-moved` first waves never drift the boot boundary forward; initialize `loop_boot_at` only when missing or `none` (to `last_completed_at` when `watermarks.json` is already populated on a legacy board, otherwise `<now_iso>`).
    - Read `active_window_days` from `task.md` (default `7`): when `active_window_days` is an integer `N`, compute `window_cutoff_utc = <metadata_utc_now_minus_N_days>` (`YYYY-MM-DDTHH:MM:SSZ`) and append `updated:>=<window_cutoff_utc>` to regular search queries (omit `updated:>=` **only** when `active_window_days == all`).
    - **Explicit `send_message` wake-knock targets**: parse the incoming prompt for any peer `wake knock` naming `<owner>/<repo>#<number>` targets, inspect directly via `pull_request_read(method="get")` / `issue_read(method="get")`, and admit at the head (`knock_rank = 0`, `0` debounce).
 2. **Fetch header-only indexes & enforce per-scope arithmetic reconciliation**:
@@ -121,7 +121,7 @@ Requires `[GitHub MCP Server]` mounted in the current turn (zero scan subagents 
        1. **`knock_rank = 0`**: explicit `send_message` `wake knock` targets (`updated_at ASC`).
        2. **`live_rank = 0` (`item.updated_at >= loop_boot_at`, post-boot live stream)**: sorted by **`knock_rank ASC, updated_at ASC` (strict chronological FIFO: new pushes advance `updated_at` toward the tail so churning branches never starve quiet waiting PRs)**.
        3. **`live_rank = 1` (`item.updated_at < loop_boot_at`, pre-boot cold backlog)**: sorted by **`updated_at DESC` (freshest pre-boot items first so PRs opened minutes before boot never wait behind multi-day historical backlog)**.
-     - Set wave capacity `W = min(6, 9 - in_turn_conversations_calls_used)`, select the top `W` items for subagent dispatch, and cache any overflow `confirmed_actionable[W:]` items in `watermarks.json` as `"status": "pending"` (`updated_at`, `head_sha` / `round`) for `0`-call pickup on the next tick.
+     - Set wave capacity `W = min(6, 9 - in_turn_conversations_calls_used)`, select the top `W` items for subagent dispatch, and cache any overflow `confirmed_actionable[W:]` items in `watermarks.json` as `"status": "pending"` (`updated_at`, `head_sha` / `round`, plus `prev_body_snapshot` on Issues) for `0`-call pickup on the next tick.
    - If `0` actionable items are selected: persist `watermarks.json`, `pending-publish.json` (`[]`), and `task.md` (`phase: IDLE`, `loop_boot_at`, `last_completed_at: <now_iso>`) via `write_to_file(Overwrite=true)`, deliver per `## Chat Delivery Contract`, and stop.
 
 ### Step 3: Clean-Room Read-Only Per-Item Subagent Fan-Out (Structured Review Packets)
