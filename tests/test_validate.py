@@ -545,9 +545,10 @@ class ValidateSkillTests(unittest.TestCase):
             "add_comment_to_pending_review",
             "add_issue_comment",
             "watermarks.json",
+            "external_pr_quiet_minutes",
             "org_pr_quiet_minutes",
-            "tier ASC",
-            "updated_at ASC",
+            "active_window_days",
+            "knock_rank ASC, updated_at ASC",
             "ask_question",
             "pr_scopes",
             "issue_scopes",
@@ -578,7 +579,8 @@ class ValidateSkillTests(unittest.TestCase):
         ):
             self.assertIn(token, interrogate, token)
 
-        self.assertIn("Scoped single-target publish only", skill_md)
+        self.assertNotIn("Scoped single-target publish only", skill_md)
+        self.assertIn("READY_TO_PUBLISH", review_loop)
         self.assertIn("active_wave_targets", pickup)
         self.assertIn("artifacts/planner/watermarks.json", pickup)
         self.assertIn("Disposable clean-room subagents (zero reuse, no artificial count cap)", gt)
@@ -646,7 +648,7 @@ class ValidateSkillTests(unittest.TestCase):
             "<= 9",
             "RESULT: SKIPPED_STALE",
             "RESULT: SKIPPED_CONVERGED",
-            "deferring `last_full_sweep_date` advancement",
+            "fetched_open_count == matched_done_cache_count + excluded_or_quiet_deferred_count + candidate_count",
             "write_to_file(Overwrite=true)",
         ):
             self.assertIn(token, review_loop, token)
@@ -682,8 +684,9 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertIn(token, review_loop, token)
 
 
-    def test_review_loop_subagent_self_model_attribution_and_personal_repo_priority_contract(self) -> None:
+    def test_review_loop_subagent_model_attribution_chronological_fifo_and_readonly_publish_contract(self) -> None:
         skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
@@ -705,32 +708,35 @@ class ValidateSkillTests(unittest.TestCase):
         mode_c_idx = interrogate.index("### Mode C: GitHub Issue Validity & Maintainer Triage Payload")
         self.assertIn("System Prompt", interrogate[mode_c_idx:])
 
-        self.assertNotIn(
-            "PRs where repository `<owner>` equals `github_login` OR `item.user.login == github_login`",
-            review_loop,
-        )
-        for token in (
-            "Tier 1 (Personal-Repo PRs, `0` debounce)",
-            "`<owner> == github_login`",
-            "Tier 2 (External / Org Self-Authored PRs, `0` debounce)",
-            "`<owner> != github_login` and `item.user.login == github_login`",
-            "Tier 3 (Scoped Issues, `0` debounce)",
-            "Tier 4 (Org / External Non-Owner PRs, quiet-period gated)",
-            "1 -> 2 -> 3 -> 4",
-            "For **Tier 4**",
-            "For **Tier 1** and **Tier 2**",
-            "`item.user.login == github_login`",
+        for removed_tier_token in (
+            "Tier 1",
+            "Tier 2",
+            "Tier 3",
+            "Tier 4",
+            "tier ASC",
+            "personal-repo-first",
+            "last_full_sweep_date",
         ):
-            self.assertIn(token, review_loop, token)
+            self.assertNotIn(removed_tier_token, review_loop, removed_tier_token)
 
-        t1_pos = review_loop.index("Tier 1 (Personal-Repo PRs, `0` debounce)")
-        t2_pos = review_loop.index("Tier 2 (External / Org Self-Authored PRs, `0` debounce)")
-        t3_pos = review_loop.index("Tier 3 (Scoped Issues, `0` debounce)")
-        t4_pos = review_loop.index("Tier 4 (Org / External Non-Owner PRs, quiet-period gated)")
-        self.assertLess(t1_pos, t2_pos)
-        self.assertLess(t2_pos, t3_pos)
-        self.assertLess(t3_pos, t4_pos)
-        self.assertIn("Tier-1 personal-repo", open_pr)
+        self.assertNotIn("Tier-1 personal-repo", open_pr)
+        self.assertNotIn("disjoint review-loop exception", gt)
+
+        for required in (
+            "active_window_days",
+            "external_pr_quiet_minutes",
+            "knock_rank ASC, updated_at ASC",
+            "wake knock",
+            "fetched_open_count == matched_done_cache_count + excluded_or_quiet_deferred_count + candidate_count",
+            "never trust context-compaction summaries",
+            "READY_TO_PUBLISH",
+            "RESULT: READY",
+            "INLINE_JSON:",
+            "BODY_MARKDOWN:",
+            "Main session never reads diffs or reviews code inline",
+            "supersede legacy schedule `on_trigger_prompt` wording",
+        ):
+            self.assertIn(required, review_loop, required)
 
 
     def test_review_loop_markdown_table_chat_delivery_contract(self) -> None:
