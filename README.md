@@ -83,7 +83,7 @@
 - **零目录膨胀**：仅暴露 1 个顶层 `SKILL.md` 路由入口，其余 `references/` 按需通过 `get_skill_resources` 批量加载。
 - **单文件原则库**：将全部 24 条工程原则与 TypeScript 类型纪律表收敛至单个 `references/principles.md`，取代原先零散的 24 个微型文件。
 - **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），并在无子代理环境下自动回退至单会话分阶段执行。
-- **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式目标/仓库/组织/作者范围初始引导、`watermarks.json` 免扫描子代理头缓存、个人仓严格优先于组织仓自提 PR 的 4 级 `(tier ASC, updated_at ASC)` 天然 FIFO 防饿死调度与静默稳定门禁），由一次性子代理自检自身运行时真实模型署名与防泄露门禁后直接向 GitHub 原子发布 PR 行内评审或 Issue 准入评估评论，并通过双向空闲安全的 `send_message` 打通开发会话与审查会话的秒级握手，在聊天中以紧凑 Markdown 表格汇总每轮处理结果。
+- **统一 PR/Issue 常驻审查发动机与双向唤醒闭环**：内置 `pstack review-loop`（含交互式范围与 `active_window_days` 活跃窗初始引导、`watermarks.json` 头缓存强制算术对账、`send_message` 点名插队 + 统一 `updated_at ASC` 时间顺序 FIFO 防饿死调度与外部推送静默防抖），由一次性只读子代理自检自身运行时真实模型署名并完成保密自检后回传结构化评审包、主会话零 diff 轻量代发至 GitHub（杜绝主会话上下文膨胀压缩），并通过双向空闲安全的 `send_message` 打通跨会话秒级握手，以紧凑 Markdown 表格汇总每轮结果。
 - **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及全部常用 `/命令` 斜杠入口。
 - **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
@@ -117,7 +117,7 @@ skills/pstack/
     │   ├── perf-issue.md                 # 基准采集、7 条性能口诀与实测收益验证
     │   ├── prototype.md                  # 用沙盒一次性原型实验拍板技术分叉
     │   ├── refactoring.md                # 锁定可观测行为契约、先减后加与等价性证明
-    │   ├── review-loop.md                # 统一 PR/Issue 常驻审查引擎（引导配置 + 水位缓存 + 子代理直发 + 双向唤醒）
+    │   ├── review-loop.md                # 统一 PR/Issue 常驻审查引擎（时间序 FIFO + 只读子代理深审 + 主会话代发）
     │   └── session-pickup.md             # 从持久化轨迹跨会话恢复工作且跳过已验证步骤
     └── workflows/
         ├── architect.md                  # 数据结构、模块边界、评分准则与方案嫁接
