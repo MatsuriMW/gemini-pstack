@@ -761,5 +761,54 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("compact Markdown table reports", readme_en)
 
 
+    def test_readme_two_part_high_frequency_and_collapsed_reference_layout(self) -> None:
+        for doc_name, routing_phrase in (
+            ("README.md", "自动按意图路由"),
+            ("README.en.md", "automatically routes"),
+        ):
+            text = (REPO_ROOT / doc_name).read_text(encoding="utf-8")
+            self.assertIn("<details>", text, doc_name)
+            self.assertEqual(text.count("<details>"), text.count("</details>"), doc_name)
+            self.assertGreaterEqual(text.count("<details>"), 2, doc_name)
+
+            fold_idx = text.index("<details>")
+            above_fold = text[:fold_idx]
+            below_fold = text[fold_idx:]
+
+            self.assertIn(routing_phrase, above_fold, doc_name)
+            for core_cmd in (
+                "pstack init",
+                "pstack update",
+                "pstack doctor",
+                "pstack review-loop",
+                "pstack queue",
+                "pstack review",
+                "pstack teach",
+                "pstack bro",
+                "pstack man",
+                "pstack help",
+            ):
+                self.assertIn(core_cmd, above_fold, f"{doc_name} missing {core_cmd} above fold")
+
+            for low_freq_or_internal in (
+                "pstack hillclimb",
+                "pstack no-prose",
+                "pstack reflect",
+                "pstack eval",
+                "pstack in-your-own-words",
+                "autonomous-run.md",
+            ):
+                self.assertNotIn(
+                    low_freq_or_internal,
+                    above_fold,
+                    f"{doc_name} leaked {low_freq_or_internal} above fold",
+                )
+                self.assertIn(
+                    low_freq_or_internal,
+                    below_fold,
+                    f"{doc_name} dropped {low_freq_or_internal} from collapsed reference",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()

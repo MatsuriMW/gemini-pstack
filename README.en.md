@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, 4-tier runtime verification (`Prove It Works`), persistent session boards, a unified perpetual PR & Issue review and bidirectional cross-session wakeup engine (`pstack review-loop`), and `diff3 -m` three-way skill updates.
+Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, 4-tier runtime verification (`Prove It Works`), persistent session boards, a unified perpetual PR & Issue review engine, and `diff3 -m` three-way skill updates.
 
 ## Quick Install (Copy & Paste One Line to Gemini App)
 
@@ -12,50 +12,69 @@ Open a new chat in **Gemini App** and send the one-liner below. Gemini App will 
 Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and follow it to install or update the pstack skill for me, run the environment self-check, and walk me through setting up anything missing.
 ```
 
-To check or sync future upstream updates without losing local skill edits, send `@pstack update check` or `@pstack update`.
-
-## Prerequisites & Optional Integrations
+### Prerequisites & Optional Integrations
 
 `pstack` works out of the box once installed in Gemini App; external connectors unlock repository mutations and unattended PR follow-up:
 
 | Capability | Status | What It Unlocks |
 | :--- | :--- | :--- |
-| **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during `pstack update` |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives `pstack init`, `pstack review-loop`, `pstack babysit`, and `pstack queue` |
-| **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (`pstack babysit`, `pstack queue`; not required for interactive commands or `pstack review-loop` time-based polling) |
+| **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during upgrades |
+| **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives perpetual review loops and queues |
+| **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (not required for interactive tasks or time-based patrol) |
 
-Run `@pstack doctor` at any time to re-check your GitHub MCP and Gmail notification seams.
+## Everyday Usage (Zero Subcommands Needed)
 
-## Command Quick Reference (`pstack help` / `/poteto-help`)
+For most engineering tasks, you do not need to memorize any subcommands. Prefix your prompt with `@pstack` (plus `@GitHub MCP Server` when reading or writing GitHub repositories) and state your goal and done check in plain language; `pstack` automatically routes your request by intent to the matching playbook (bug fix, new feature, refactoring, architecture design, runtime/history investigation, performance debugging, PR creation, or review follow-up), tracks state on a session board, and verifies behavior on the 4-tier verification ladder:
 
-Start complex engineering tasks with `@pstack` or `/poteto-mode` (plus `@GitHub MCP Server` when touching GitHub repositories) and state your goal and done check; to invoke a focused skill directly, `pstack <command>` and upstream `/<command>` slash forms work interchangeably:
+```text
+@GitHub MCP Server @pstack Find why WebSocket reconnects duplicate messages in owner/repo, add a regression test, and open a PR.
+@GitHub MCP Server @pstack Design and implement a rate-limited bulk export endpoint in owner/repo, verify tests pass, and open a PR.
+@GitHub MCP Server @pstack Walk me through how auth token validation works in owner/repo and why it was split into two layers.
+```
+
+## High-Frequency Commands (The 7 Worth Knowing)
+
+Only persistent setup commands and instant conversational shortcuts need explicit names (`pstack <command>` and upstream `/<command>` slash forms work interchangeably):
+
+| Scenario | Command | Why Know It |
+| :--- | :--- | :--- |
+| **Repo Onboarding** | `@pstack init [<owner>/<repo>]` | Onboard a repo (`AGENTS.md` + memory card) or bootstrap a `0 -> 1` scaffold |
+| **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or verify GitHub MCP and Gmail seams |
+| **Perpetual Review** | `@pstack review-loop` | Configure (guided PR/Issue/repo/author onboarding), run, inspect, or stop a unified PR & Issue review engine (bidirectional wakeups + compact Markdown table reports) |
+| **Unattended Queue** | `@pstack queue` | Drive an unattended multi-PR or Issue backlog through review fixes and merge closure |
+| **Single Deep Review** | `@pstack review` | Run a one-shot maintainer direction check + 3-lens adversarial review on a PR, Issue, branch, or design |
+| **Plain Walkthrough** | `@pstack teach <target>` | Combine runtime flow, commit history, and progressive build-up diagrams into a plain-language walkthrough |
+| **Chat Rescue Keys** | `pstack bro` / `pstack man` / `pstack help [<scenario>]` | `bro` restates technical jargon in plain human words; `man` owns an overcomplicated detour in one sentence and pivots cleanly; `help` drafts a ready-to-send prompt |
+
+## Advanced Reference & Architecture
+
+Intent routing handles day-to-day development automatically; expand the panels below whenever you want to pin a specific single-step workflow or inspect the Gemini App architecture and directory layout:
+
+<details>
+<summary><strong>Expand remaining explicit subcommands (on-demand reference)</strong></summary>
 
 | Category | Command (or `/command`) | Purpose |
 | :--- | :--- | :--- |
-| **Session & Setup** | `pstack help [<scenario>]` (`/poteto-help`) | Print the command table (no args), or recommend the best workflow + ready-to-send prompt for `<scenario>` without starting the task |
-| **Session & Setup** | `pstack status` (`pstack board`) | Read-only check of `task.md`, tracked PR status/CI, and active session schedules |
-| **Session & Setup** | `pstack update` (`pstack update check`) | Check or sync `pstack` from GitHub default branch while preserving local edits via `diff3 -m` |
-| **Session & Setup** | `pstack init [<owner>/<repo>]` / `pstack doctor` | Onboard repo `AGENTS.md` + memory card, bootstrap a `0 -> 1` scaffold, or verify GitHub/Gmail seams |
-| **Session & Setup** | `pstack pause` / `pstack resume` | Checkpoint mid-task work cleanly at an atomic boundary, or resume from durable trails without redoing steps |
-| **Understand & Communicate** | `pstack how <question>` (`/how`) | Walk through current subsystem runtime mechanics, data flow, and module ownership |
-| **Understand & Communicate** | `pstack why <question>` (`/why`) | Trace introducing commits and PR history to explain design rationale, distinguishing citations from `[inferred]` |
-| **Understand & Communicate** | `pstack teach <target>` (`/teach`) | Blend `how` + `why` with step-by-step build-up diagrams into a plain-language walkthrough |
-| **Understand & Communicate** | `pstack bro` (`/bro`) | Zero tool calls: restate the previous dense or academic reply in plain, jargon-free human words |
-| **Understand & Communicate** | `pstack man` (`/man`) | Zero tool calls ("Man, what can I say"): skip canned apologies, self-audit where the last reply overcomplicated or missed the point, own it in one sentence, and give the stripped-down fix or pivot |
-| **Understand & Communicate** | `pstack unslop` (`/unslop`) | Strip AI writing tells, filler glue, and banned punctuation from prose or docs |
-| **Design & Review** | `pstack arch <ask>` (`/architect`) / `pstack plan` | Sketch types, interfaces, and module boundaries before coding, or author an auditable multi-PR roadmap |
-| **Design & Review** | `pstack sharpen <draft>` (`/sharpen`) | Rewrite a rough prompt into a rigorous, verifiable brief without executing the task |
-| **Design & Review** | `pstack reframe` / `pstack in-your-own-words` | Map expert domain vocabulary (`/reframe`) or run an opt-in playback confirmation gate (`/in-your-own-words`) |
-| **Design & Review** | `pstack review` (`pstack interrogate`, `/interrogate`) | Run maintainer direction assessment + 3-lens adversarial code, PR, Issue, or design review gated on verified evidence |
-| **Design & Review** | `pstack review-loop` (`/review-loop`) | Configure (guided PR/Issue/repo/author onboarding), run, inspect, or stop a unified PR & Issue review engine (`watermarks.json` cache + autonomous subagent publishing + bidirectional `send_message` wakeups + compact Markdown table reports) |
-| **Design & Review** | `pstack blast-radius` (`/blast-radius`) | Find non-obvious downstream breakage outside the diff and prove the load-bearing safety fact |
-| **Build, Ship & Queue** | `pstack tdd <bug/slice>` (`/tdd`) | Enforce failing-before -> minimal fix -> passing-after red-green regression evidence |
-| **Build, Ship & Queue** | `pstack no-comments` (`/no-comments`) | Audit comments and suppressions cold, eliminate local workarounds, and offer structural encodings for constraints |
-| **Build, Ship & Queue** | `pstack pr` / `pstack babysit` / `pstack queue` | Audit diff + open PR + attach watcher, triage review threads/CI, or drive an unattended multi-PR queue |
-| **Optimization & Meta** | `pstack correct` / `pstack hillclimb` | Mine recurring agent mistakes into checks (`/correct`), or run sustained metric optimization against a frozen harness |
-| **Optimization & Meta** | `pstack eval` / `pstack no-prose` / `pstack reflect` | Run blinded A/B skill evals, audit and ablate agent prose, or capture durable session learnings into skills |
+| **Board & Checkpoints** | `pstack status` (`pstack board`) | Read-only check of `task.md`, tracked PR status/CI, and active session schedules |
+| **Board & Checkpoints** | `pstack pause` / `pstack resume` | Checkpoint mid-task work cleanly at an atomic boundary, or resume from durable trails without redoing steps |
+| **Code & Prose Hygiene** | `pstack how <question>` / `pstack why <question>` | Trace current runtime mechanics (`how`) or introducing commits/PR rationale (`why`) separately |
+| **Code & Prose Hygiene** | `pstack unslop` (`/unslop`) | Strip AI writing tells, filler glue, and banned punctuation from prose or docs |
+| **Architecture & Framing** | `pstack arch <ask>` (`/architect`) / `pstack plan` | Sketch types, interfaces, and module boundaries before coding, or author a plan-only multi-PR roadmap |
+| **Architecture & Framing** | `pstack sharpen <draft>` (`/sharpen`) | Rewrite a rough prompt into a rigorous, verifiable brief without executing the task |
+| **Architecture & Framing** | `pstack reframe` / `pstack in-your-own-words` | Map expert domain vocabulary (`/reframe`) or run an opt-in playback confirmation gate (`/in-your-own-words`) |
+| **Architecture & Framing** | `pstack blast-radius` (`/blast-radius`) | Find non-obvious downstream breakage outside the diff and prove the load-bearing safety fact |
+| **Single-Step Build & PR** | `pstack tdd <bug/slice>` (`/tdd`) | Enforce failing-before -> minimal fix -> passing-after red-green regression evidence |
+| **Single-Step Build & PR** | `pstack no-comments` (`/no-comments`) | Audit comments and suppressions cold, eliminate local workarounds, and offer structural encodings for constraints |
+| **Single-Step Build & PR** | `pstack pr` / `pstack babysit` | Audit diff + open PR + attach watcher (`pr`), or run a single review-thread/CI triage pass (`babysit`) |
+| **Skill Tuning & Evals** | `pstack correct` / `pstack hillclimb` | Mine recurring agent mistakes into checks (`/correct`), or run sustained metric optimization against a frozen harness |
+| **Skill Tuning & Evals** | `pstack eval` / `pstack no-prose` / `pstack reflect` | Run blinded A/B skill evals, audit and ablate agent prose, or capture durable session learnings into skills |
 
-## Why a Dedicated Adaptation
+</details>
+
+<details>
+<summary><strong>Expand Gemini App adaptation architecture, 36-file layout & local validation</strong></summary>
+
+### Why a Dedicated Adaptation
 
 Upstream `pstack` ships 60 separate skill directories tailored to a local IDE checkout (`~/.cursor/plugins/`, local `git worktree` fan-out, multi-vendor model slugs, and local Bun watchers). Installing 60 top-level user skills into Gemini App bloats every turn's skill catalog and leaves broken references to local-only tools.
 
@@ -65,19 +84,19 @@ Upstream `pstack` ships 60 separate skill directories tailored to a local IDE ch
 - **Single-read principles**: All 24 engineering principles (plus the TypeScript type-discipline table) live in one `references/principles.md` file instead of 24 fragmented micro-files.
 - **Disposable clean-room subagents**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts, enforces `1 task = 1 fresh subagent` (use-once-and-discard with zero cross-stage reuse and no artificial count cap), and falls back cleanly when `invoke_subagent` is unavailable.
 - **Unified PR & Issue review engine & bidirectional relay**: `pstack review-loop` pairs guided onboarding (`targets`, decoupled `pr_scopes` and `issue_scopes`, author/repo filters), a `watermarks.json` header cache, quiet-window stability gating, and personal-repo-first 4-tier `(tier ASC, updated_at ASC)` starvation-free FIFO scheduling with Route A autonomous subagents that self-resolve their own exposed runtime model name and publish atomic PR Reviews and Issue triage comments directly to GitHub, linked to worker sessions via bidirectional idle-safe `send_message` pulses and compact Markdown table chat summaries.
-- **Complete command & slash parity**: All 15 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside direct `/how`, `/why`, `/teach`, `/architect`, `/sharpen`, `/interrogate`, `/review-loop`, `/blast-radius`, `/tdd`, `/no-comments`, `/unslop`, `/bro`, `/man`, and `/poteto-help` entry points.
+- **Complete command & slash parity**: All 15 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside all direct `/<command>` slash entry points.
 - **4-tier cloud verification (`Prove It Works`)**: Prioritizes (L1) connected local bridge execution, (L2) cloud sandbox minimal repro slices, (L3) remote branch + GitHub Actions CI checks, and (L4) explicit `UNPROVEN AT RUNTIME` disclosure.
 - **Safe PR defaults & lossless updates**: Defaults automated cloud PRs to `draft: true` unless explicitly requested otherwise, and stamps an `Installed baseline:` footer in `references/NOTICE.md` so `pstack update` can three-way merge upstream commits without wiping local customizations.
 
-## Repository Layout
+### Repository Layout
 
 ```text
 .gitignore                                # Python bytecode and cache ignores
 AGENTS.md                                 # Repo invariants for coding agents
 INSTALL.md                                # Self-guided installer & doctor runbook for Gemini App
 LICENSE                                   # MIT license
-README.md                                 # Default Simplified Chinese overview, install, and command guide
-README.en.md                              # English overview, one-liner install, and command guide
+README.md                                 # Default Simplified Chinese overview, install, and high-frequency guide
+README.en.md                              # English overview, one-liner install, and high-frequency guide
 skills/pstack/
 ├── SKILL.md                              # Router, primitive map, worker contract, command table
 └── references/
@@ -124,7 +143,7 @@ tests/
 └── test_validate.py                      # Unit tests for the validator, bilingual docs, and packaged skill
 ```
 
-## Local Development & Validation
+### Local Development & Validation
 
 Run the zero-dependency validator and unit test suite with Python 3.10+:
 
@@ -132,6 +151,8 @@ Run the zero-dependency validator and unit test suite with Python 3.10+:
 python3 tools/validate.py
 python3 -m unittest discover -s tests -v
 ```
+
+</details>
 
 ## License
 
