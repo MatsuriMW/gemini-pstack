@@ -816,5 +816,45 @@ class ValidateSkillTests(unittest.TestCase):
                 )
 
 
+    def test_review_loop_hot_first_probing_boot_split_fifo_and_pending_publish_harvest(self) -> None:
+        review_loop = (SKILL_DIR / "references" / "playbooks" / "review-loop.md").read_text(encoding="utf-8")
+        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
+        pickup = (SKILL_DIR / "references" / "playbooks" / "session-pickup.md").read_text(encoding="utf-8")
+        readme_zh = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        readme_en = (REPO_ROOT / "README.en.md").read_text(encoding="utf-8")
+
+        # Keep review-loop.md within a single 45 KiB view_file slice so patrol turns never truncate tail rules
+        self.assertLessEqual(len(review_loop.encode("utf-8")), 46080)
+
+        for required in (
+            "loop_boot_at",
+            "Stage 2A",
+            "Stage 2B",
+            "-reviewed-by:<github_login>",
+            "-commenter:<github_login>",
+            "updated_at DESC",
+            "live_rank = 0",
+            "live_rank = 1",
+            "matched_pending_cache_count + unverified_probe_count",
+            "artifacts/planner/pending-publish.json",
+            "pending-publish",
+            "待发布",
+        ):
+            self.assertIn(required, review_loop, required)
+
+        for banned_stale in (
+            "do **not** call `conversations:read` yet so subagent transcripts are read once during the mounted publish turn",
+            "Walk sorted candidates from the top, calling detail reads on at most `15` uncached/changed items per turn",
+        ):
+            self.assertNotIn(banned_stale, review_loop, banned_stale)
+
+        self.assertIn("pending-publish.json", skill_md)
+        self.assertIn("pending-publish.json", gt)
+        self.assertIn("artifacts/planner/pending-publish.json", pickup)
+        self.assertIn("热序探测", readme_zh)
+        self.assertIn("hot-first watermark probing", readme_en)
+
+
 if __name__ == "__main__":
     unittest.main()
