@@ -19,17 +19,17 @@ Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and
 | Capability | Status | What It Unlocks |
 | :--- | :--- | :--- |
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during upgrades |
-| **GitHub MCP Server (`@GitHub MCP Server`)** | **Recommended** | Reads/writes GitHub repos, creates branches, opens PRs, and drives perpetual review loops and queues |
+| **Repository connector** | **Recommended** | Gemini selects a connector for the target repository. GitHub MCP Server supports branches, PRs, CI and reviews. Other connectors depend on the tools they expose |
 | **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (not required for interactive tasks or time-based patrol) |
 
 ## Everyday Usage (Zero Subcommands Needed)
 
-For most engineering tasks, you do not need to memorize any subcommands. Prefix your prompt with `@pstack` (plus `@GitHub MCP Server` when reading or writing GitHub repositories) and state your goal and done check in plain language; `pstack` automatically routes your request by intent to the matching playbook (bug fix, new feature, refactoring, architecture design, runtime/history investigation, performance debugging, PR creation, or review follow-up), tracks state on a session board, and verifies behavior on the 4-tier verification ladder:
+Start with `@pstack` and describe the repository, goal and acceptance criteria. Gemini automatically routes the task using the repository URL and available tools. If the connector needs an explicit mention, select it from Gemini’s `@` menu. Gemini fills in the required mention for follow-up prompts and schedules.
 
 ```text
-@GitHub MCP Server @pstack Find why WebSocket reconnects duplicate messages in owner/repo, add a regression test, and open a PR.
-@GitHub MCP Server @pstack Design and implement a rate-limited bulk export endpoint in owner/repo, verify tests pass, and open a PR.
-@GitHub MCP Server @pstack Walk me through how auth token validation works in owner/repo and why it was split into two layers.
+@pstack Find why WebSocket reconnects duplicate messages in owner/repo, add a regression test, and open a PR.
+@pstack Design and implement a rate-limited bulk export endpoint in owner/repo, verify tests pass, and open a PR.
+@pstack Walk me through how auth token validation works in owner/repo and why it was split into two layers.
 ```
 
 ## High-Frequency Commands (The 7 Worth Knowing)
@@ -39,7 +39,7 @@ Only persistent setup commands and instant conversational shortcuts need explici
 | Scenario | Command | Why Know It |
 | :--- | :--- | :--- |
 | **Repo Onboarding** | `@pstack init [<owner>/<repo>]` | Onboard a repo (`AGENTS.md` + memory card) or bootstrap a `0 -> 1` scaffold |
-| **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or verify GitHub MCP and Gmail seams |
+| **Upgrade & Health** | `@pstack update` / `@pstack doctor` | Sync `pstack` losslessly via `diff3 -m` (append `check` for dry-run), or check the repository connector and applicable notifications |
 | **Perpetual Review** | `@pstack review-loop` | Configure (guided PR/Issue/repo/author onboarding), run, inspect, or stop a unified PR & Issue review engine (bidirectional wakeups + compact Markdown table reports) |
 | **Unattended Queue** | `@pstack queue` | Keep up to 3 independent assigned items active by default. Service other work while CI or review runs. Ready and merge permissions are separate. |
 | **Single Deep Review** | `@pstack review` | Run a one-shot maintainer direction check + 3-lens adversarial review on a PR, Issue, branch, or design |
@@ -71,7 +71,7 @@ Intent routing handles day-to-day development automatically; expand the panels b
 
 </details>
 
-After updating, use `@GitHub MCP Server @pstack review-loop status` in the existing patrol thread to inspect scopes and clocks read-only. `review-loop run` migrates the board and can publish real reviews. Keep one patrol per scope. Check GitHub receipts after uncertain writes. After fixing permissions use `review-loop run retry owner/repo#123` to resume a blocked item.
+After updating, use `@pstack review-loop status` in the existing patrol thread to inspect scopes and clocks read-only. `review-loop run` migrates the board and can publish real reviews. Keep one patrol per scope. Check GitHub receipts after uncertain writes. After fixing permissions use `review-loop run retry owner/repo#123` to resume a blocked item.
 
 <details>
 <summary><strong>Expand Gemini App adaptation architecture, 39-file layout & local validation</strong></summary>

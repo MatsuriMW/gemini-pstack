@@ -441,26 +441,33 @@ class ValidateSkillTests(unittest.TestCase):
             "skills:save_skill",
             "skills:update_skill",
             "diff3",
-            "GitHub MCP Server",
+            "Repository connector",
             "from:notifications@github.com",
         ):
             self.assertIn(required_anchor, install_txt, required_anchor)
 
 
-    def test_all_schedule_sites_mandate_github_mcp_line_one_prefix(self) -> None:
-        schedule_sites = (
-            "SKILL.md",
-            "references/gemini-tools.md",
-            "references/playbooks/opening-a-pr.md",
-            "references/playbooks/autonomous-run.md",
-            "references/playbooks/review-loop.md",
-            "references/review-loop/setup.md",
-            "references/playbooks/hillclimb.md",
-            "references/workflows/show-me-your-work.md",
-        )
-        for rel_path in schedule_sites:
-            txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
-            self.assertIn("@GitHub MCP Server @pstack", txt, rel_path)
+    def test_repository_prompts_use_resolved_mentions(self) -> None:
+        for name in ("README.md", "README.en.md", "INSTALL.md"):
+            doc = (REPO_ROOT / name).read_text(encoding="utf-8")
+            self.assertNotIn("@GitHub MCP Server", doc)
+            self.assertIn("@pstack", doc)
+        tools = (SKILL_DIR / "references/gemini-tools.md").read_text(encoding="utf-8")
+        pulse = (SKILL_DIR / "references/review-loop/publish.md").read_text(encoding="utf-8")
+        template = pulse.split("```text\n")[-1].splitlines()[0].strip()
+        self.assertIn(template, tools)
+        for mention, expected in (("@Team Git", "@Team Git @pstack"),
+                                  ("@Forge", "@Forge @pstack"), ("", "@pstack")):
+            self.assertEqual(template.replace("{{git_mention}}", mention).strip(), expected)
+
+    def test_fixed_repository_mentions_in_worker_and_schedule_examples_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "pstack"
+            shutil.copytree(SKILL_DIR, root)
+            with (root / "references/gemini-tools.md").open("a", encoding="utf-8") as f:
+                f.write("\nWorker: `@GitHub MCP Server`\n\n```text\n@Team Git @pstack\n```\n")
+            errors = [e for e in validate_skill_dir(root) if "fixed repository connector" in e]
+            self.assertEqual(len(errors), 2, errors)
 
     def test_file_size_budget_split_on_touch_and_push_gate_documented(self) -> None:
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")

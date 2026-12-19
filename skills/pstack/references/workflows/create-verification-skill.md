@@ -2,7 +2,7 @@
 
 Generate a durable, project-local verification skill (`verify-<project>`) with a recorded baseline SHA, a seeded Feature Map, and a `Launch -> Doctor -> Drive -> Evidence -> Cleanup` contract so future Gemini App sessions can verify real behavior cold (`Prove It Works`).
 
-Read `references/principles.md` (`Prove It Works`, `Build the Lever`, `Encode Lessons in Structure`, `Boundary Discipline`, `Subtract Before You Add`). For GitHub MCP operations below, follow `references/gemini-tools.md` Sections 1 and 2 (locate the matching `[GitHub MCP Server]` entry, copy its exact full runtime-scoped name verbatim, expand via `retriever:expand_tools` when deferred, and invoke by that same exact full name). For sandbox paths, background task cleanup, and skill persistence (`skills:save_skill`, `memory_view` / `memory_save`), follow `references/gemini-tools.md` Sections 4 and 6 using their bare tool names.
+Read `references/principles.md` (`Prove It Works`, `Build the Lever`, `Encode Lessons in Structure`, `Boundary Discipline`, `Subtract Before You Add`). For repository operations, follow `references/gemini-tools.md` Sections 1 and 2. For sandbox paths, background task cleanup, and skill persistence (`skills:save_skill`, `memory_view` / `memory_save`), follow `references/gemini-tools.md` Sections 4 and 6 using their bare tool names.
 
 ## Step 1: Interview the Repository Across Five Axes
 

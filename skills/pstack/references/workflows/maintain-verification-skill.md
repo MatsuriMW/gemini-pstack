@@ -2,7 +2,7 @@
 
 Audit an existing project-local verification skill (`references/workflows/create-verification-skill.md`) against repository state, prove every updated check at runtime, and ship at most one focused update when the Feature Map or commands drift.
 
-Read `references/principles.md` (`Prove It Works`, `Subtract Before You Add`, `Laziness Protocol`, `Encode Lessons in Structure`). For GitHub MCP operations below, follow `references/gemini-tools.md` Sections 1 and 2 (locate the matching `[GitHub MCP Server]` entry, copy its exact full runtime-scoped name verbatim, expand via `retriever:expand_tools` when deferred, invoke by that same exact full name, and follow Section 2 large-diff rules). For `lookup_skills`, `get_skill_resources`, and `skills:update_skill`, invoke their bare tool names directly per `references/gemini-tools.md` Section 6.
+Read `references/principles.md` (`Prove It Works`, `Subtract Before You Add`, `Laziness Protocol`, `Encode Lessons in Structure`). For repository operations, follow `references/gemini-tools.md` Sections 1 and 2. For `lookup_skills`, `get_skill_resources`, and `skills:update_skill`, invoke their bare tool names directly per `references/gemini-tools.md` Section 6.
 
 ## Step 1: Source Wave (Establish Baseline and Detect Drift)
 
