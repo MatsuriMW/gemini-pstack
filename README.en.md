@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, 4-tier runtime verification (`Prove It Works`), persistent session boards, a unified perpetual PR & Issue review engine, and `diff3 -m` three-way skill updates.
+Cloud-native adaptation of Lauren Tan's [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) (`v0.15.51`) packaged as a single multi-file user skill (`skills/pstack`) for **Gemini App**: 24 engineering design principles, four verification categories (`Prove It Works`), persistent session boards, a unified perpetual PR & Issue review engine, and `diff3 -m` three-way skill updates.
 
 ## Quick Install (Copy & Paste One Line to Gemini App)
 
@@ -88,7 +88,7 @@ Upstream `pstack` ships 60 separate skill directories tailored to a local IDE ch
 - **Disposable clean-room subagents**: Parent and child sandboxes do not share a filesystem, so `SKILL.md` inlines a 5-rule worker contract pasted directly into `invoke_subagent` prompts, enforces `1 task = 1 fresh subagent` (use-once-and-discard with zero cross-stage reuse and no artificial count cap), and falls back to inline work for ordinary tasks. Unattended patrols retain their queues and report a missing worker tool.
 - **Review loop v2** combines hot-first watermark probing with one reserved oldest slot at both probe and dispatch. It reconciles full head SHAs and GitHub receipts per item. Scheduled runs can deliver completed work independently. Missed wakeups delay progress until the next run.
 - **Complete command & slash parity**: All 15 playbooks and 17 workflows resolve cleanly, supporting `/poteto-mode` alongside all direct `/<command>` slash entry points.
-- **4-tier cloud verification (`Prove It Works`)**: Prioritizes (L1) connected local bridge execution, (L2) cloud sandbox minimal repro slices, (L3) remote branch + GitHub Actions CI checks, and (L4) explicit `UNPROVEN AT RUNTIME` disclosure.
+- **Verification evidence (`Prove It Works`)**. Reuse local checks (L1), sandbox reproductions (L2) or CI on the current revision (L3) for the behavior each covers. Required checks still apply. Disclose gaps as L4.
 - **Safe PR defaults & lossless updates**: Defaults automated cloud PRs to `draft: true` unless explicitly requested otherwise, and stamps an `Installed baseline:` footer in `references/NOTICE.md` so `pstack update` can three-way merge upstream commits without wiping local customizations.
 
 ### Repository Layout

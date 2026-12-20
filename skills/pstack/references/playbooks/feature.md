@@ -12,7 +12,7 @@
    - **Shared mutable state**: split write targets first (`Separate Before Serializing Shared State`); serialize only true invariants.
    - **Smallest safe decomposition**: justify single-session vs subagent split.
 4. **Implement in verifiable slices.** Keep changes cohesive, migrate affected callers and follow repository conventions. Use authorized LocalMCP patches or the available repository connector per `references/gemini-tools.md` Section 2.
-5. **Prove it works on the highest feasible tier (L1 to L4).** Verify per the 4-tier ladder in `SKILL.md` (L1 local bridge, L2 cloud sandbox slice, L3 remote branch CI, or L4 static-only disclosure). `INCONCLUSIVE` or wrong-layer checks do not count as a pass. When proprietary credentials, hardware, or closed dependencies block L1 through L3, do not stall at L2: emit the exact L4 disclosure `UNPROVEN AT RUNTIME (Static Trace Only: <blocker>)` and provide the exact local verification command.
+5. **Verify the behavior.** Use the evidence rules in `references/gemini-tools.md` Section 2. Check affected callers and report any remaining gaps using the L4 disclosure in `SKILL.md`.
 6. **Stress-test contested designs.** If the change has non-obvious concurrency, boundary, or blast-radius risk, run `references/workflows/interrogate.md` or `references/workflows/blast-radius.md` before opening the PR.
 7. If PR delivery is in scope, follow `references/playbooks/opening-a-pr.md`.
 

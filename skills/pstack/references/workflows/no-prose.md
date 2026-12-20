@@ -19,7 +19,7 @@ Enumerate every unstructured agent-facing file in scope from the local sandbox w
 Apply `Encode Lessons in Structure` before ablating any prose:
 
 1. Delete `restates-code` claims immediately.
-2. Convert remaining `mechanically-enforceable` claims in scope into types, typed APIs, lints or validators whose error messages name the replacement, or unit tests. Verify each new check fails on a real violation at the highest feasible `SKILL.md` tier (L1/L2), then delete the replaced prose completely (never leave duplicate prose beside the check).
+2. Convert remaining `mechanically-enforceable` claims in scope into types, typed APIs, lints or validators whose error messages name the replacement, or unit tests. Verify each new check fails on a real violation with applicable `SKILL.md` evidence (L1/L2), then delete the replaced prose completely (never leave duplicate prose beside the check).
 3. **Safety gate**: never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
 4. Shrink always-on root files (`AGENTS.md`, `CLAUDE.md`) to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped references instead of moving them into always-on root files.
 

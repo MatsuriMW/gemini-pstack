@@ -38,6 +38,31 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(action(facts - {"pre_ready_passed"}), "hold_draft")
         self.assertEqual(action({"current_head", "review_due"}), "request_review")
 
+    def test_evidence_applies_per_claim_and_never_waives_ci(self):
+        tools = (ROOT.parent / "gemini-tools.md").read_text(encoding="utf-8")
+        proof = tools.split("### Verification evidence", 1)[1].split("###", 1)[0]
+        sources = json.loads(re.search(r"```json\n(.*?)\n```", proof, re.S).group(1))
+
+        def verified(records):
+            return any(source in sources and set(sources[source]) <= facts
+                       for source, facts in records)
+
+        matches = {"same_artifact", "covers_claim", "completed"}
+        for level, result in (("L1", "exit_zero"), ("L2", "exit_zero"), ("L3", "ci_success")):
+            facts = matches | {result}
+            self.assertTrue(verified([(level, facts)]))
+            for missing in facts:
+                self.assertFalse(verified([(level, facts - {missing})]), (level, missing))
+        # A stale CI success cannot fill the gap in a partial sandbox reproduction.
+        self.assertFalse(verified([
+            ("L2", {"same_artifact", "completed", "exit_zero"}),
+            ("L3", {"covers_claim", "completed", "ci_success"}),
+        ]))
+        self.assertFalse(verified([("L4", matches | {"exit_zero"})]))
+        self.assertFalse(verified([]))
+        self.assertEqual(action(GREEN - {"ci_passed"}), "wait")
+        self.assertEqual(action(GREEN | {"verified_failure"}), "isolate")
+
     def test_merge_requires_every_gate(self):
         self.assertEqual(action(GREEN), "merge")
         self.assertEqual(action(GREEN - {"merge_authorized"}), "await_owner")
