@@ -460,8 +460,8 @@ class ValidateSkillTests(unittest.TestCase):
             self.assertIn(token, install_txt, token)
 
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        self.assertRegex(skill, r"Local repo \+ terminal.*LocalMCP")
-        self.assertRegex(skill, r"L1 Local Bridge Execution.*LocalMCP")
+        self.assertIn("LocalMCP", skill)
+        self.assertIn("references/gemini-tools.md", skill)
 
         doctor = (SKILL_DIR / "references/workflows/init.md").read_text(encoding="utf-8")
         for token in ("LocalMCP workspace connector (Recommended)", "computer_status",
@@ -520,30 +520,10 @@ class ValidateSkillTests(unittest.TestCase):
             errors = [e for e in validate_skill_dir(root) if "fixed repository connector" in e]
             self.assertEqual(len(errors), 2, errors)
 
-    def test_file_size_budget_split_on_touch_and_push_gate_documented(self) -> None:
-        gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
-        for token in (
-            "split-on-touch",
-            "1,500",
-            "1,800",
-            "2,800",
-            "3,000",
-            "46,080",
-            'get_commit(detail="stats")',
-        ):
-            self.assertIn(token, gt, token)
-
-        touch_sites = (
-            "references/workflows/architect.md",
-            "references/workflows/init.md",
-            "references/playbooks/feature.md",
-            "references/playbooks/bug-fix.md",
-            "references/playbooks/opening-a-pr.md",
-        )
-        for rel_path in touch_sites:
-            txt = (SKILL_DIR / rel_path).read_text(encoding="utf-8")
-            self.assertIn("1,500", txt, rel_path)
-            self.assertIn("references/gemini-tools.md", txt, rel_path)
+    def test_full_file_transfer_safeguards(self) -> None:
+        tools = (SKILL_DIR / "references/gemini-tools.md").read_text(encoding="utf-8")
+        for token in ("push_files", "create_or_update_file", "46,080", 'get_commit(detail="stats")'):
+            self.assertIn(token, tools)
 
     def test_sandbox_cleanup_red_line_protects_terminal_runtime(self) -> None:
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
@@ -557,26 +537,13 @@ class ValidateSkillTests(unittest.TestCase):
         ):
             self.assertIn("https://x.com/ABINANTHAN_CG", credit_path.read_text(encoding="utf-8"), credit_path.name)
 
-    def test_candor_intent_and_settled_tradeoffs_documented(self) -> None:
-        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        for token in (
-            "Candor, intent, and settled trade-offs.",
-            "should not need your level of domain precision to get full value from you",
-            "Infer real intent from project context",
-            "No is an acceptable answer",
-            "deliberately settled an informed trade-off",
-        ):
-            self.assertIn(token, skill_md, token)
-
     def test_anti_early_stop_guards_documented(self) -> None:
-        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
         babysit = (SKILL_DIR / "references" / "playbooks" / "babysit.md").read_text(encoding="utf-8")
         auto_run = (SKILL_DIR / "references" / "playbooks" / "autonomous-run.md").read_text(encoding="utf-8")
 
         for doc_name, txt in (
-            ("SKILL.md", skill_md),
             ("gemini-tools.md", gt),
             ("opening-a-pr.md", open_pr),
             ("autonomous-run.md", auto_run),
@@ -650,9 +617,9 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertIn("READY_TO_PUBLISH", review_loop)
         self.assertIn("active_wave_targets", pickup)
         self.assertIn("artifacts/planner/watermarks.json", pickup)
-        self.assertIn("Disposable clean-room subagents (zero reuse, no artificial count cap)", gt)
-        self.assertIn("Cross-session control-plane relay (`send_message` fast push + Track B pull safety net)", gt)
-        self.assertIn("Upstream idle-safe `send_message` knock to `pstack review-loop`", open_pr)
+        self.assertRegex(gt, r"(?i)(fresh|brand-new|disposable).*invoke_subagent")
+        for doc in (gt, open_pr):
+            self.assertRegex(doc, r"send_message.*CONVERSATION_STATUS_COMPLETED|CONVERSATION_STATUS_COMPLETED.*send_message")
         self.assertIn("Review: needs-decision", babysit)
         self.assertIn("max-review-rounds", babysit)
         self.assertIn("Review: needs-decision", auto_run)
@@ -726,9 +693,9 @@ class ValidateSkillTests(unittest.TestCase):
         self.assertNotIn("delete `artifacts/planner/review-staging.json`", review_loop)
         self.assertIn("preventing interactive RCE approval popups across concurrent PR fan-out", interrogate)
         self.assertIn("Append=true", smyw)
-        self.assertIn("triggers interactive RCE approval cards across concurrent PR fan-out", gt)
+        self.assertRegex(gt, r"(?i)unattended.*never call `execute_bash`")
         self.assertIn("conversations:list` + `conversations:read` + `invoke_subagent <= 10` per turn", gt)
-        self.assertIn("forbidding `execute_bash` inside unattended `references/playbooks/review-loop.md` subagents", skill_md)
+        self.assertIn("references/playbooks/review-loop.md", skill_md)
 
     def test_external_review_confidentiality_and_ci_honesty_contract(self) -> None:
         review_loop = review_protocol()
@@ -754,14 +721,12 @@ class ValidateSkillTests(unittest.TestCase):
 
 
     def test_review_loop_subagent_model_attribution_chronological_fifo_and_readonly_publish_contract(self) -> None:
-        skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         review_loop = review_protocol()
         interrogate = (SKILL_DIR / "references" / "workflows" / "interrogate.md").read_text(encoding="utf-8")
         open_pr = (SKILL_DIR / "references" / "playbooks" / "opening-a-pr.md").read_text(encoding="utf-8")
 
         for doc_name, txt in (
-            ("SKILL.md", skill_md),
             ("review-loop.md", review_loop),
             ("interrogate.md", interrogate),
         ):

@@ -7,6 +7,10 @@
 - Keep `skills/pstack/references/principles.md` structurally aligned with upstream `cursor/plugins/pstack` (`EXPECTED_PRINCIPLES` order) so upstream diffs stay easy to audit; concentrate Gemini App runtime adaptations in `skills/pstack/SKILL.md` and the playbooks/workflows.
 - Enforce formatting and cross-reference rules in `tools/validate.py` rather than adding repetitive prose reminders.
 
+## Give Gemini room to choose
+
+Trust Gemini to choose a method from the user's goal, the repository and the tools it can see. Add constraints for missing context, observed tool limitations or consequential mistakes. Preserve authority, verification and recovery rules. Test decisions with contrasting scenarios and keep exact-text assertions for machine-readable formats and stable command names.
+
 ## Keep the packaged skill portable
 
 - Write for a first-time user with a different account, repository, language, time zone and review setup. Do not turn an individual request, incident, conversation, pet phrase or local workaround into a universal rule. Keep personal preferences in the user’s own configuration or session board.

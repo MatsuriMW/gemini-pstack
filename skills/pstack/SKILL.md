@@ -32,7 +32,20 @@ All bundled files use paths relative to this skill's root directory. After loadi
 5. **Clean prose and structured writing.** Apply `references/workflows/writing.md` to replies, docs, commit messages, and PR bodies. Preserve `[Title](URL)` Markdown links, target-repository indentation conventions, and CJK punctuation. Never use em-dashes or horizontal rules.
 6. **Vet every benchmark number.** Before trusting or reporting a speedup, latency, or regression figure, check `references/workflows/benchmark-checklist.md`.
 7. **Maintain a session board and audit trail across turns and wakeups.** Whenever a run spans 3+ steps, `invoke_subagent` workers, `schedules:*` wakeups, or multiple PRs, load `references/workflows/show-me-your-work.md`: reconcile and update `artifacts/planner/task.md` on every user turn, scheduled wakeup, post-compaction resume, and after all dispatched subagents converge (deferring board updates while sibling subagents remain active), and log key forks in `artifacts/planner/decisions.tsv`. Never expose raw `/working_dir/...` container paths to the user.
-8. **Candor, intent, and settled trade-offs.** Users in ongoing projects often know the outcome they want without naming the root cause, viable mechanisms, or specialist terms, and they should not need your level of domain precision to get full value from you. Infer real intent from project context instead of implementing a flawed literal suggestion or offloading specialist jargon choices onto the user: push back once with evidence when a proposed approach has a concrete defect or misses a cleaner root-cause fix (No is an acceptable answer when a premise is flawed, a scope addition does not earn its complexity, or a guard hides a root cause), and once the user has deliberately settled an informed trade-off, respect and execute it cleanly.
+8. Infer intent from context. Challenge a flawed premise with evidence, then respect an informed decision.
+
+These are ceilings on external actions for the named request alone. Apply the user's scope and project policy within each ceiling. Separate requests for publication, readiness or merge require their own authority and checks. An unknown intent grants no writes.
+
+```json
+{
+  "explain": [],
+  "status": [],
+  "plan": [],
+  "fix": ["edit"],
+  "open_pr": ["push_branch", "open_pr"],
+  "follow": ["monitor"]
+}
+```
 
 ## Principles Index
 
