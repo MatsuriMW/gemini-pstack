@@ -8,7 +8,7 @@ Read `references/principles.md` (`Subtract Before You Add`, `Model the Domain`, 
 
 ## Steps
 
-1. **Pin observable behavior first.** Before moving code, capture current behavior with characterization tests, golden input/output snapshots, or an equivalence script in `/tmp/pstack-verify/`. Typecheck and lint alone are not a behavior pin.
+1. **Pin observable behavior first.** Before moving code, capture current behavior with characterization tests, golden input/output snapshots, or an equivalence script in an active LocalMCP checkout (`references/gemini-tools.md` Section 2) or `/tmp/pstack-verify/`. Typecheck and lint alone are not a behavior pin.
 2. **Name the missing domain structure.** Identify which branches or synchronized flags disappear once modeled cleanly. Keep boring local code untouched when its shape is already clear.
 3. **Name the target shape.** If the reshape crosses module or function boundaries, run `references/workflows/architect.md` first.
 4. **Subtract before adding.** Delete dead code, collapse single-caller pass-through wrappers, and drop redundant internal guards before introducing the new structure. Revert speculative cleanups that do not earn their diff.
