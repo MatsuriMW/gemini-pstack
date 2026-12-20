@@ -110,9 +110,9 @@ skills/pstack/
     ├── playbooks/
     │   ├── autonomous-run.md             # Unattended multi-PR queue relay (with review circuit breakers)
     │   ├── babysit.md                    # Stateless GitHub MCP PR status + review-thread triage
-    │   ├── bug-fix.md                    # Repro, binary-search root cause, and standalone tdd loop
+    │   ├── bug-fix.md                    # Reproduce, isolate the cause and verify the fix or run TDD
     │   ├── eval.md                       # Preregistered, blinded skill/prompt evaluation and ablation
-    │   ├── feature.md                    # Subsystem trace, architect, throughput checkpoint, delivery
+    │   ├── feature.md                    # Trace behavior, choose scope and verify changes
     │   ├── hillclimb.md                  # Sustained iterative metric optimization loop with frozen harness
     │   ├── investigation.md              # Read-only runtime mechanics (how), history (why), and audits
     │   ├── multi-phase-plan.md           # Box-by-box multi-PR plan with dependency graph
@@ -124,7 +124,7 @@ skills/pstack/
     │   ├── review-loop.md                # Durable patrol queue, recovery and scheduling
     │   └── session-pickup.md             # Resume mid-task work from durable trails without redoing steps
     └── workflows/
-        ├── architect.md                  # Data shapes, boundaries, rubric scoring, and grafting
+        ├── architect.md                  # Public contracts, ownership and design trade-offs
         ├── benchmark-checklist.md        # 7-question measurement audit before reporting numbers
         ├── blast-radius.md               # 5-level certainty ladder and executable safety proof
         ├── correct.md                    # Mine recurring agent mistakes and encode structural checks
@@ -144,6 +144,8 @@ skills/pstack/
 tools/
 └── validate.py                           # Structural, frontmatter, link, and style validator
 tests/
+├── test_delivery.py                      # Delivery decisions, verification and relay recovery
+├── test_portability.py                   # Reviewer configuration and portable defaults
 ├── test_review_loop.py                   # Patrol transitions and scheduling simulations
 └── test_validate.py                      # Unit tests for the validator, bilingual docs, and packaged skill
 ```
