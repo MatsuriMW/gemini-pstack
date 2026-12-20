@@ -21,7 +21,7 @@ Inspect every changed line against the base branch before pushing:
   - `## Blast Radius` (downstream impact and the proven safety fact)
   - `## Verification` (exact verification tier L1-L4, commands run, and key results; put long logs in a comment or artifact, not the PR body)
 - **Draft safety rule**:
-  - **Default (`draft: true`)**: open cloud-authored PRs as Draft (`draft: true`) when runtime verification is L2-L4 partial or when automated PR review bots watch open non-draft PRs, converting to ready only after checks pass or the user confirms.
+  - **Default (`draft: true`)**: open cloud-authored PRs as Draft (`draft: true`) when evidence is incomplete for the proposed change or when automated PR review bots watch open non-draft PRs, converting to ready only after checks pass or the user confirms.
   - **Explicit ready override (`draft: false`)**: set `draft: false` immediately when the user explicitly requests a ready-for-review PR or asks to trigger an automated PR reviewer on creation.
 
 For active delivery queues follow `references/playbooks/autonomous-run.md` at the Delivery pass before waiting on external review. Drafts require an explicit readiness decision independent of merge permission. Keep queue-level tracking during the draft period. A standalone draft without a queue watcher needs an explicit handoff if checks or permission remain pending.

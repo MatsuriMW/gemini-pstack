@@ -10,7 +10,7 @@ Speculative guards ("belt-and-suspenders that might help") are hypotheses, not f
 2. **Find the first wrong state transition.** Follow the evidence. A stack trace or focused test can isolate the defect directly. Use history or bisection when it narrows an uncertain regression. Revisit assumptions after repeated failed fixes.
 3. **Keep the fix local.** Distinguish valid input from a producer violating its contract. Fix the cause and check related callers. Use `references/workflows/architect.md` if the fix changes a public contract or ownership of shared state. Separate unrelated cleanup.
 4. **Lock down with a failing-first check.** When the codebase has a cheap, focused unit/regression test path, write the failing test first and confirm it fails for the expected reason before applying the fix (`Test Behavior, Not Implementation`). Skip adding a permanent test if it would require brittle mock-heavy scaffolding; use the standalone sandbox repro script instead.
-5. **Apply the smallest fix and rerun verification.** Confirm the reproduction fails before the fix and passes after it on the same verification tier, and check nearby callers for regressions.
+5. **Apply the smallest fix and rerun verification.** Confirm the reproduction fails before the fix and passes after it under comparable conditions, and check nearby callers for regressions.
 6. **Run `references/playbooks/opening-a-pr.md`** when delivering to GitHub (ordering the regression test cleanly alongside or ahead of the fix).
 
 ## Standalone Test-First Mode (`pstack tdd` / `/tdd`)

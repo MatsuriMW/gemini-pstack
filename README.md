@@ -2,7 +2,7 @@
 
 简体中文 | [English](README.en.md)
 
-将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 级运行时验证阶梯（`Prove It Works`）、跨回合持久化会话看板、统一 PR 与 Issue 常驻审查引擎，以及基于 `diff3 -m` 保留本地定制的三路技能升级。
+将 Lauren Tan 的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（`v0.15.51`）云端原生适配为 **Gemini App** 的单个多文件用户技能（`skills/pstack`）：内置 24 条工程设计原则、4 类验证证据（`Prove It Works`）、跨回合持久化会话看板、统一 PR 与 Issue 常驻审查引擎，以及基于 `diff3 -m` 保留本地定制的三路技能升级。
 
 ## 一键安装（复制一句话发给你的 Gemini App）
 
@@ -88,7 +88,7 @@
 - **一次性纯净子代理契约**：父子沙盒不共享文件系统，`SKILL.md` 内联了可直接粘贴进 `invoke_subagent` 的 5 条只读 Worker 契约，严格执行 `1 任务 = 1 全新子代理`（用完即弃不复用、不设人为数量上限），一般任务在缺少子代理时转为单会话执行，常驻审查则保留队列并报告阻塞。
 - **常驻审查 v2** 采用热序探测，每轮探测和派发都优先给等待最久的任务留一个位置。按 PR 完整提交 SHA 和 GitHub 回执去重，逐项保存待发布结果，定时巡检可以先处理已完成的任务。定时唤醒可能延迟，下一次执行会接着处理积压项。
 - **零悬空引用**：完整打通 15 个 Playbook 与 17 个 Workflow，原生兼容 `/poteto-mode` 以及全部常用 `/命令` 斜杠入口。
-- **4 级云端验证阶梯（`Prove It Works`）**：按优先级依次采用（L1）本地执行桥接、（L2）云端沙盒最小复现切片、（L3）远端分支 + GitHub Actions CI 检查、（L4）显式 `UNPROVEN AT RUNTIME` 静态披露。
+- **验证证据（`Prove It Works`）** 按实际覆盖范围复用本机测试（L1）、沙盒复现（L2）或当前提交的 CI（L3）。项目要求的检查仍须通过。缺少运行证据时标记 L4 并说明原因。
 - **默认安全草稿 PR 与无损升级**：云端自动创建的 PR 默认设为 `draft: true`（除非用户明确要求直接发起正式评审），并在 `references/NOTICE.md` 末尾记录 `Installed baseline:` 页脚，支持 `pstack update` 三路合并上游提交而不覆盖本地定制。
 
 ### 仓库目录结构
