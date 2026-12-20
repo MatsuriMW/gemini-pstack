@@ -87,6 +87,28 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(RULES["max_in_flight"], 3)
         self.assertEqual([action(item) for item in items], ["wait", "isolate", "merge"])
 
+    def test_relay_recovery_is_independent_of_publication(self):
+        tools = (ROOT.parent / "gemini-tools.md").read_text(encoding="utf-8")
+        relay = tools.split("### Retrying skipped delivery signals", 1)[1]
+        rules = json.loads(re.search(r"```json\n(.*?)\n```", relay, re.S).group(1))
+
+        def signal(*facts):
+            return next(result for key, result in rules if key == "otherwise" or key in facts)
+
+        idle = "verified_current_and_unique_idle_peer"
+        self.assertEqual(signal(), "defer")
+        self.assertEqual(signal(idle), "send_once")
+        self.assertEqual(signal("peer_busy_or_quota_exhausted", idle), "defer")
+        self.assertEqual(signal("ambiguous_send", idle), "reconcile_only")
+        self.assertEqual(signal("obsolete_or_already_done", "ambiguous_send", idle), "retire")
+        self.assertEqual({value for _, value in rules}, {"defer", "send_once", "retire", "reconcile_only"})
+
+    def test_last_fix_waits_for_current_verdict(self):
+        # No budget for another fix, but approval of the final head is still valid.
+        self.assertEqual(action(GREEN - {"review_passed"}), "wait")
+        self.assertEqual(action(GREEN | {"verified_failure", "fix_authorized"}), "isolate")
+        self.assertEqual(action(GREEN), "merge")
+
     def test_queue_owns_retirement_and_signal_recovery(self):
         self.assertIn("return to its delivery pass", (ROOT / "babysit.md").read_text(encoding="utf-8"))
         self.assertIn("retry a skipped busy-peer knock", (ROOT / "opening-a-pr.md").read_text(encoding="utf-8"))
