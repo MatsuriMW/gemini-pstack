@@ -117,6 +117,31 @@ class ReviewLoopReplay(unittest.TestCase):
                 self.assertEqual(decide(DELIVERY, condition, "validated"), expected)
         self.assertEqual(decide(DELIVERY), "block")
 
+    def test_worker_inlines_literal_templates_and_publish_enforces_format_gate(self):
+        worker_text = (REFERENCES / "review-loop/worker.md").read_text(encoding="utf-8")
+        publish_text = (REFERENCES / "review-loop/publish.md").read_text(encoding="utf-8")
+
+        for snippet in (
+            'skills=["user:pstack"]',
+            "Review: approved | changes-requested | needs-decision",
+            "Reviewer: Gemini App (<exact-exposed-model-or-Gemini>) @ <8-char-head-sha>",
+            "> Reviewed via **Gemini App** · Model: **<same-model>** · Commit: `<40-char-head-sha>`",
+            "<!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->",
+            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
+            "<!-- gemini-app-issue-review: repo=<owner>/<repo> issue=<number> verdict=<verdict> round=<N> last_comment_id=<latest_comment_id_or_0> body_anchor=<first24_alnum_cjk_or_empty>..<last24_alnum_cjk_or_empty> issue_updated_at=<issue_updated_at_iso> baseline_sha=<40-char-default-branch-sha> -->",
+        ):
+            self.assertIn(snippet, worker_text)
+
+        for snippet in (
+            "## Format gate before staging or publishing",
+            "Never publish a non-compliant body",
+            "malformed",
+            "Reviewer: Gemini App (<model>) @ <8-char-head-sha>",
+            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
+            "all 8 required keys",
+        ):
+            self.assertIn(snippet, publish_text)
+
 
 if __name__ == "__main__":
     unittest.main()
