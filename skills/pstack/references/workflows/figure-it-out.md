@@ -10,7 +10,7 @@ Read `references/principles.md` first. Do not touch production files until you e
 - **Quantified Scope & Blockers**: file/module counts, dependencies, and runtime constraints discovered from initial code reads.
 - **Calibrated Rigor**: irreversible or wide-blast-radius doors get upfront `references/workflows/architect.md` + `references/workflows/blast-radius.md` gates; reversible local steps stay lightweight (`Laziness Protocol`).
 
-Record phases in `artifacts/planner/task.md`. On multi-hour or multi-PR efforts, pause once to confirm framing if product scope is open; otherwise proceed (`Never Block on the Human`).
+For durable tasks record phases per `references/workflows/show-me-your-work.md`. On multi-hour or multi-PR efforts, pause once to confirm framing if product scope is open; otherwise proceed (`Never Block on the Human`).
 
 ## Phase B: Design the Sequence
 

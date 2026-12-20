@@ -560,6 +560,18 @@ class ValidateSkillTests(unittest.TestCase):
         for path in SKILL_DIR.rglob("*.md"):
             self.assertNotIn("split-on-touch", path.read_text(encoding="utf-8"), path)
 
+    def test_short_tasks_do_not_require_board_templates(self) -> None:
+        books = SKILL_DIR / "references/playbooks"
+        investigation = (books / "investigation.md").read_text(encoding="utf-8")
+        feature = (books / "feature.md").read_text(encoding="utf-8")
+        plan = (books / "multi-phase-plan.md").read_text(encoding="utf-8")
+        self.assertNotIn("artifacts/planner/", investigation)
+        self.assertNotIn("throughput checkpoint", feature)
+        self.assertIn("references/workflows/show-me-your-work.md", feature)
+        for playbook in ("feature", "bug-fix"):
+            self.assertNotIn(f"references/playbooks/{playbook}.md", plan)
+        self.assertIn("references/gemini-tools.md", investigation)
+
     def test_sandbox_cleanup_red_line_protects_terminal_runtime(self) -> None:
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         for token in ("rm -rf /tmp/*", "/tmp/shell.sock", "/tmp/tmux-*", "/tmp/sandbox_bridge"):
