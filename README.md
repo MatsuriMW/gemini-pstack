@@ -101,7 +101,7 @@ LICENSE                                   # MIT 开源许可证
 README.md                                 # 默认简体中文版项目说明、一键安装与高频指南
 README.en.md                              # 英文版项目说明、一键安装与高频指南
 skills/pstack/
-├── SKILL.md                              # 顶层路由、原语映射表、子代理契约与命令速查表
+├── SKILL.md                              # 意图路由、权限边界、子代理契约与命令索引
 └── references/
     ├── NOTICE.md                         # MIT 声明、平台策略分叉说明与上游基线提交记录
     ├── gemini-tools.md                   # Gemini App 工具契约、降级策略与运行时特性映射
