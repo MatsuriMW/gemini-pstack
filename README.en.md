@@ -101,7 +101,7 @@ LICENSE                                   # MIT license
 README.md                                 # Default Simplified Chinese overview, install, and high-frequency guide
 README.en.md                              # English overview, one-liner install, and high-frequency guide
 skills/pstack/
-├── SKILL.md                              # Router, primitive map, worker contract, command table
+├── SKILL.md                              # Intent routing, action limits, worker contract and command index
 └── references/
     ├── NOTICE.md                         # MIT notices, policy forks, and upstream commit baseline
     ├── gemini-tools.md                   # Gemini App harness tool contracts, fallbacks, and quirks

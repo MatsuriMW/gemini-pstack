@@ -416,6 +416,21 @@ class ValidateSkillTests(unittest.TestCase):
             for meta_cmd in ("pstack eval", "pstack no-prose", "pstack reflect"):
                 self.assertIn(f"`{meta_cmd}`", skill_txt, meta_cmd)
 
+    def test_command_routes_are_distinct(self) -> None:
+        lines = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        for cmd, path in (
+            ("review", "workflows/interrogate"), ("review-loop", "playbooks/review-loop"),
+            ("pr", "playbooks/opening-a-pr"), ("babysit", "playbooks/babysit"),
+            ("queue", "playbooks/autonomous-run"), ("resume", "playbooks/session-pickup"),
+            ("pause", "playbooks/pause-safely"), ("plan", "playbooks/multi-phase-plan"),
+            ("eval", "playbooks/eval"), ("update", "workflows/update"),
+            ("how", "playbooks/investigation"), ("why", "playbooks/investigation"),
+        ):
+            with self.subTest(cmd=cmd):
+                rows = [row for row in lines if row.startswith("| ") and f"`pstack {cmd}`" in row]
+                self.assertEqual(len(rows), 1)
+                self.assertIn(f"`references/{path}.md`", rows[0])
+
     def test_root_docs_hygiene_and_install_contract(self) -> None:
         for doc_name in ("README.md", "README.en.md", "INSTALL.md", "AGENTS.md"):
             doc_path = REPO_ROOT / doc_name
