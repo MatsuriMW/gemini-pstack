@@ -10,7 +10,7 @@ Read `references/principles.md` (`Subtract Before You Add`, `Model the Domain`, 
 
 1. **Pin observable behavior first.** Before moving code, capture current behavior with characterization tests, golden input/output snapshots, or an equivalence script in an active LocalMCP checkout (`references/gemini-tools.md` Section 2) or `/tmp/pstack-verify/`. Typecheck and lint alone are not a behavior pin.
 2. **Name the missing domain structure.** Identify which branches or synchronized flags disappear once modeled cleanly. Keep boring local code untouched when its shape is already clear.
-3. **Name the target shape.** If the reshape crosses module or function boundaries, run `references/workflows/architect.md` first.
+3. **Name the target shape.** If the reshape changes ownership or poses a meaningful design choice, run `references/workflows/architect.md` first.
 4. **Subtract before adding.** Delete dead code, collapse single-caller pass-through wrappers, and drop redundant internal guards before introducing the new structure. Revert speculative cleanups that do not earn their diff.
 5. **Move in behavior-preserving steps and finish internal migrations.** Keep the behavior pin green at each step. Migrate all internal callers and delete the old internal API in the same wave (no lingering compatibility shims). Search string literals, configs, and docs so renames leave zero orphan references.
 6. **Prove equivalence on the real artifact.** Run old-vs-new output comparison or the pinned test suite (`old output == new output`).

@@ -14,7 +14,7 @@ Read `references/principles.md` (`Foundational Thinking`, `Build the Lever`, `Ma
    - Trunk/PR target branch (`main`, `dev`, etc.) and merge method (`squash`, `merge`, `rebase`)
    - Exact `typecheck`, `lint`, `test`, and `build` commands plus highest feasible verification tier (`L1`-`L4` in `SKILL.md`)
    - Generated bundles, lockfiles, or snapshots that PRs must not hand-edit or load via `full_patch`
-   - Module boundary, schema, styling, or file-size invariants enforced by tests/scripts (noting any existing `> 1,500`-line source monoliths queued for split-on-touch per `references/gemini-tools.md` Section 2)
+   - Module boundary, schema, styling, or file-size invariants enforced by tests/scripts
    - Active CI gates, required reviewers and optional integrations. Separate observed activity from verified requirements.
 2. **Idempotent project memory card (`Make Operations Idempotent`)**: check `memory_view` / `memory_search` for an existing `topics/<repo_slug>` entry first so prior verified context is preserved rather than blindly overwritten. Save or update `topics/<repo_slug>` via `memory_save` with those five dense, benign technical facts (never store secrets, tokens, or personal data).
 3. **Repository instructions**: if `AGENTS.md` is missing or contradicts current scripts, draft a focused correction in the project’s documentation language. Apply `references/workflows/writing.md` to verified commands, ownership boundaries, generated files and repository-enforced constraints. Keep session preferences, one-off incidents, tool-specific transfer limits and assumptions about reviewer authority out of project policy. Present the draft or use `references/playbooks/opening-a-pr.md` for an authorized PR. Never push directly to trunk.

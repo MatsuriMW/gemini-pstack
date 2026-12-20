@@ -525,6 +525,26 @@ class ValidateSkillTests(unittest.TestCase):
         for token in ("push_files", "create_or_update_file", "46,080", 'get_commit(detail="stats")'):
             self.assertIn(token, tools)
 
+    def test_payload_guidance_applies_to_both_dimensions(self) -> None:
+        tools = (SKILL_DIR / "references/gemini-tools.md").read_text(encoding="utf-8")
+        table = tools.split("| Full body size", 1)[1].split("\n\n", 1)[0]
+        rows = [line.split("|")[1:4] for line in table.splitlines()[2:]]
+        self.assertIn("patch", rows[-1][-1])
+
+        def choose(size, lines):
+            for byte_cap, line_cap, action in rows[:-1]:
+                if size <= int(byte_cap.split()[-1]) and lines <= int(line_cap.split()[-1]):
+                    return action.strip().split()[0]
+            return "fallback"
+
+        self.assertEqual(choose(60000, 1500), "Batch")
+        self.assertEqual(choose(len(("界" * 20001).encode()), 1), "Send")
+        self.assertEqual(choose(100000, 2800), "Send")
+        self.assertEqual(choose(100001, 10), "fallback")
+        self.assertEqual(choose(5000, 2801), "fallback")
+        for path in SKILL_DIR.rglob("*.md"):
+            self.assertNotIn("split-on-touch", path.read_text(encoding="utf-8"), path)
+
     def test_sandbox_cleanup_red_line_protects_terminal_runtime(self) -> None:
         gt = (SKILL_DIR / "references" / "gemini-tools.md").read_text(encoding="utf-8")
         for token in ("rm -rf /tmp/*", "/tmp/shell.sock", "/tmp/tmux-*", "/tmp/sandbox_bridge"):

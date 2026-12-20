@@ -32,7 +32,7 @@ Review every candidate finding in the main session before mutating code:
 
 When a `workaround-apology` comment or `suppression` points to awkward local code inside scope (a dead branch, unused parameter, manual cast, or avoidable shim):
 
-1. If eliminating the workaround crosses a function or module boundary inside scope, sketch the clean boundary first via `references/workflows/architect.md`.
+1. If eliminating the workaround changes public behavior or shared ownership within scope, sketch the clean boundary first via `references/workflows/architect.md`.
 2. Apply the smallest root-cause simplification inside scope (`Fix Root Causes`, `Laziness Protocol`) so the code speaks for itself, then delete the apology comment. Never bolt on defensive symptom guards, and never edit modules outside scope (if the true root cause lives outside scope, land the minimal safe in-scope cleanup and report the out-of-scope root cause as open work).
 
 ## Step 4: Offer Structural Encodings for Real Internal Constraints
