@@ -79,7 +79,7 @@ For other skill edits use Gemini's built-in creation or update guide. Consult `r
 
 ## Execution
 
-Use `references/gemini-tools.md` for repository connectors, LocalMCP, sandbox, worker and scheduling constraints. Resolve `{{git_mention}} @pstack` before sending prompts. The main session owns external writes. Record multi-step work, active PRs, workers and schedules via `references/workflows/show-me-your-work.md`.
+Use `references/gemini-tools.md` for repository connectors, LocalMCP, sandbox, worker and scheduling constraints. Resolve `{{git_mention}} @pstack` before sending prompts. The main session owns external writes. Use `references/workflows/show-me-your-work.md` when work must survive a handoff, context loss, asynchronous workers, tracked PRs or schedules. Keep self-contained tasks in context. Status never changes the board.
 
 Match evidence to each claim and revision per `references/gemini-tools.md` Section 2. Avoid duplicate runs and preserve required checks. L1 runs in the authorized checkout, L2 exercises a sandbox slice, L3 checks remote CI. Cite the command, result and coverage. If runtime verification is impossible use L4, `UNPROVEN AT RUNTIME (Static Trace Only: <blocker>)`, and give the exact check to run.
 

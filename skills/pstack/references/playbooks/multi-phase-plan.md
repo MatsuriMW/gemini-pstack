@@ -6,7 +6,7 @@ Do not write production code during this playbook. Execution begins only after t
 
 ## Steps
 
-1. **Check whether a multi-phase plan is warranted.** If the task touches 1 to 2 files with an obvious path, say so in one sentence and route directly to `references/playbooks/feature.md` or `references/playbooks/bug-fix.md`.
+1. **Choose the right scale.** When one change suffices, give a short plan and a way to verify it, then stop. Reserve the full checklist for work with meaningful dependencies or staging needs.
 2. **Settle empirical unknowns first.** Run throwaway checks via `references/playbooks/prototype.md` for technical questions an experiment can answer. Use `ask_question` only for product/scope choices no run can settle.
 3. **Author the plan artifact.** Deliver in the format appropriate to the request (inline Markdown, saved `.md` file, or Google Doc). Open with:
    - Overall target outcome and non-goals
