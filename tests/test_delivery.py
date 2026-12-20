@@ -17,6 +17,20 @@ def action(facts):
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_requests_do_not_imply_other_writes(self):
+        router = (ROOT.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        limits = json.loads(re.search(r"```json\n(.*?)\n```", router, re.S).group(1))
+        for intent in ("explain", "status", "plan"):
+            self.assertEqual(limits[intent], [], intent)
+        self.assertEqual(set(limits["fix"]), {"edit"})
+        self.assertEqual(set(limits["open_pr"]), {"push_branch", "open_pr"})
+        self.assertEqual(set(limits["follow"]), {"monitor"})
+        # Even the combination of all ordinary requests cannot authorize merge.
+        facts = GREEN - {"merge_authorized"}
+        for effects in limits.values():
+            self.assertTrue({"merge", "mark_ready", "merge_authorized"}.isdisjoint(effects))
+            self.assertNotEqual(action(facts | set(effects)), "merge")
+
     def test_ready_before_review_without_merge_permission(self):
         facts = {"draft", "ready_authorized", "pre_ready_passed"}
         self.assertEqual(action(facts), "mark_ready")
