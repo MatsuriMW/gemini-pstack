@@ -46,8 +46,8 @@ Update the target repository's `AGENTS.md` (or equivalent instruction file) with
 When Step 1 surfaces 3 or more recurring mistake classes rooted in the same tangled subsystem (such as scattered flags, leaky boundaries, or repeated multi-file sync bugs), chain three workflows in sequence instead of layering patches:
 
 1. **Mine (`references/workflows/correct.md`)**: list the recurring failure classes and the shared architectural premise enabling them (`Attack the Premise`).
-2. **Redesign (`references/workflows/architect.md`)**: sketch 2 to 3 competing target boundaries and data shapes where those failure classes become unrepresentable.
-3. **Settle empirically (`references/playbooks/prototype.md`)**: compare the competing shapes in `/tmp/pstack-prototype/`. Once settled, **do not re-run `references/workflows/architect.md`** (overriding the default handoff in `references/playbooks/prototype.md`): migrate via `references/playbooks/feature.md` or `references/playbooks/bug-fix.md` whenever fixing the recurring mistake classes changes observable behavior; use `references/playbooks/refactoring.md` **only** when public observable behavior is strictly pinned unchanged (`old output == new output`) and any behavior-changing bug fix is split into its own commit/PR.
+2. **Redesign (`references/workflows/architect.md`)**: identify a boundary or data shape that prevents recurrence.
+3. **Settle empirically (`references/playbooks/prototype.md`)**: prototype alternatives in `/tmp/pstack-prototype/` only if evidence could change the choice. Once settled, **do not re-run `references/workflows/architect.md`** (overriding the default handoff in `references/playbooks/prototype.md`): migrate via `references/playbooks/feature.md` or `references/playbooks/bug-fix.md` whenever fixing the recurring mistake classes changes observable behavior; use `references/playbooks/refactoring.md` **only** when public observable behavior is strictly pinned unchanged (`old output == new output`) and any behavior-changing bug fix is split into its own commit/PR.
 
 ## Delivery & Reply Contract
 
