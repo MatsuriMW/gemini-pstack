@@ -110,9 +110,9 @@ skills/pstack/
     ├── playbooks/
     │   ├── autonomous-run.md             # 无人值守多 PR 队列接力（含审查闭环双熔断器）
     │   ├── babysit.md                    # 无状态 GitHub MCP PR 状态核查与评审线程怀疑主义分诊
-    │   ├── bug-fix.md                    # 故障复现、二分找根因与独立 tdd 红绿循环模式
+    │   ├── bug-fix.md                    # 复现缺陷、定位根因、验证修复与独立 TDD 流程
     │   ├── eval.md                       # 预注册双盲技能/提示词评测与消融实验
-    │   ├── feature.md                    # 子系统追踪、架构塑形、吞吐量检查点与闭环交付
+    │   ├── feature.md                    # 追踪行为、确定改动范围与验证结果
     │   ├── hillclimb.md                  # 基于冻结测量基准的持续迭代指标爬山循环
     │   ├── investigation.md              # 只读代码机制（how）、历史溯源（why）与方案权衡
     │   ├── multi-phase-plan.md           # 带显式依赖图与验证门禁的多 PR 拆解规划
@@ -124,7 +124,7 @@ skills/pstack/
     │   ├── review-loop.md                # 常驻审查队列、恢复与调度
     │   └── session-pickup.md             # 从持久化轨迹跨会话恢复工作且跳过已验证步骤
     └── workflows/
-        ├── architect.md                  # 数据结构、模块边界、评分准则与方案嫁接
+        ├── architect.md                  # 公共接口、状态归属与方案取舍
         ├── benchmark-checklist.md        # 报告任何性能或评测数字前的 7 问核查清单
         ├── blast-radius.md               # 5 级确定性阶梯与可执行安全事实证明
         ├── correct.md                    # 挖掘重复代理错误并固化至最高可执行结构层
@@ -144,6 +144,8 @@ skills/pstack/
 tools/
 └── validate.py                           # 零依赖目录结构、Frontmatter、引用可达性与文风校验器
 tests/
+├── test_delivery.py                      # 交付决策、验证证据与通知恢复
+├── test_portability.py                   # 审查者配置与通用默认行为
 ├── test_review_loop.py                   # 审查状态转换与调度模拟
 └── test_validate.py                      # 校验器、根目录双语文档卫生与打包技能的单元测试套件
 ```
