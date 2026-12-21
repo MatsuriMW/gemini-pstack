@@ -4,7 +4,7 @@ Only the dedicated main session publishes. Use the boundaries, state files and a
 
 ## Format gate before staging or publishing
 
-Validate `BODY_MARKDOWN` and `INLINE_JSON` line-by-line before staging into `pending-publish.json` and again before any GitHub write. **Never publish a non-compliant body**: classify any violation as `malformed`, reject it without calling GitHub, and retry with a fresh worker whose prompt includes the exact literal template from `references/review-loop/worker.md` and the failed checks.
+Validate `BODY_MARKDOWN` and `INLINE_JSON` line-by-line before staging into `pending-publish.json` (in Step 1 harvest, even on unmounted turns) and again before any GitHub write. **Never publish a non-compliant body**: classify any violation as `malformed`, which routes through `error -> retry` at harvest or `malformed -> retry` in the delivery table below (dropping any malformed staged packet without calling GitHub, scheduling a fresh worker via `retry_minutes` with the exact literal template from `references/review-loop/worker.md` and the failed checks, and escalating to `blocked` only after retries are exhausted).
 
 - **Mode B (PR) required structure**:
   1. Line 1 matches `Review: approved`, `Review: changes-requested`, or `Review: needs-decision` (reject improvised markdown headings such as `## 审查结论`).
@@ -16,7 +16,7 @@ Validate `BODY_MARKDOWN` and `INLINE_JSON` line-by-line before staging into `pen
   1. Line 1 matches one of the 6 allowed verdicts: `Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned` (reject invented values such as `needs-revision`).
   2. Line 2 matches `Type: <bug|feature|refactor|docs|question> · Reviewer: Gemini App (<model>) @ <8-char-default-branch-sha>`.
   3. Line 3 is blank and Line 4 matches `` > Reviewed via **Gemini App** · Model: **<same-model>** · Baseline: `<40-char-default-branch-sha>` · Round: `<N>` ``.
-  4. Body contains `## 仓库现状核验`, `## 合理性评估`, and exactly one convergence heading matched to the verdict (`## 验收与改动边界`, `## 待决选项`, `## 需补充信息`, or `## 关联实现与单据`).
+  4. Body contains `## 仓库现状核验`, `## 合理性评估`, and exactly one convergence heading matched to the verdict (`valid-ready` -> `## 验收与改动边界`, `needs-decision` -> `## 待决选项`, `needs-info` -> `## 需补充信息`, `already-resolved` / `duplicate` / `not-planned` -> `## 关联实现与单据`).
   5. Final non-empty line is `<!-- gemini-app-issue-review: ... -->` containing all 8 required keys (`repo`, `issue`, `verdict`, `round`, `last_comment_id`, `body_anchor`, `issue_updated_at`, `baseline_sha`) with no trailing notes after it.
 - **Shared hygiene & confidentiality gate**: reject any `BODY_MARKDOWN` or `INLINE_JSON[*].body` containing external `http://` or `https://` links, decorative emojis, em-dashes, horizontal rules, `####` headings, `~...~` tilde ranges, internal workflow/tool/sandbox/subagent terms, or reviewer self-narration footers (such as `*Reviewed by Gemini (read-only)*`).
 
@@ -33,6 +33,7 @@ Apply the first matching row below to each packet. These are the only allowed de
   ["version_changed", "probe"],
   ["uncertain_write", "hold"],
   ["permission_missing", "block"],
+  ["malformed", "retry"],
   ["validated", "publish"],
   ["otherwise", "block"]
 ]
@@ -42,7 +43,8 @@ Apply the first matching row below to each packet. These are the only allowed de
 - `retire`: archive a closed, locked, draft or out-of-scope target without marking it reviewed.
 - `probe`: queue the new input before releasing the obsolete packet. Keep the old receipt only for its own version. Respect external quiet time.
 - `hold`: after a timeout, ambiguous response, crash in `sending` or unconfirmed submit, reconcile by reading on later ticks using the retry delays. Never blindly resend. After exhaustion keep blocked with an explicit reason. Only a verified rejection with no remote side effect or explicit user resolution after reconciliation permits resending.
-- `block`: retain the packet with reason, surface it and continue. Retry after correction, starting with receipt lookup. A malformed draft needs a fresh attempt.
+- `retry`: drop the malformed staged packet without calling GitHub, record the failed format checks as a transient error on the item, and schedule a fresh worker attempt via `retry_minutes` (escalating to `blocked` only after retries are exhausted).
+- `block`: retain the packet with reason, surface it and continue. Retry after correction, starting with receipt lookup.
 - `publish`: require exact key, version, fresh eligibility, no receipt and a validated packet. Persist `sending` before any GitHub mutation. If a checkpoint fails stop that delivery. Never clear another target's packet.
 
 ## GitHub operations

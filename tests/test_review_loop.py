@@ -117,31 +117,89 @@ class ReviewLoopReplay(unittest.TestCase):
                 self.assertEqual(decide(DELIVERY, condition, "validated"), expected)
         self.assertEqual(decide(DELIVERY), "block")
 
-    def test_worker_inlines_literal_templates_and_publish_enforces_format_gate(self):
+    def test_malformed_delivery_transitions_to_retry_not_block(self):
+        self.assertEqual(decide(DELIVERY, "malformed"), "retry")
+        self.assertEqual(decide(DELIVERY, "malformed", "validated"), "retry")
+        self.assertEqual(decide(DELIVERY, "permission_missing", "malformed"), "block")
+        self.assertEqual(decide(DELIVERY, "receipt_found", "malformed"), "record")
+        self.assertEqual(decide(DELIVERY, "version_changed", "malformed"), "probe")
+
+    def test_mode_b_and_mode_c_contract_is_consistent_across_interrogate_worker_and_publish(self):
+        interrogate_text = (REFERENCES / "workflows/interrogate.md").read_text(encoding="utf-8")
         worker_text = (REFERENCES / "review-loop/worker.md").read_text(encoding="utf-8")
         publish_text = (REFERENCES / "review-loop/publish.md").read_text(encoding="utf-8")
+        review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
 
+        # Shared Mode B and Mode C structural tokens across all three specifications.
+        shared_mode_b_c_tokens = (
+            "Review: approved",
+            "## 方向评估",
+            "## Direction Assessment",
+            "## 其他意见",
+            "<!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->",
+            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
+            "## 仓库现状核验",
+            "## 合理性评估",
+            "## 验收与改动边界",
+            "## 待决选项",
+            "## 需补充信息",
+            "## 关联实现与单据",
+            "decorative emojis",
+        )
+        for doc_name, text in (
+            ("interrogate.md", interrogate_text),
+            ("worker.md", worker_text),
+            ("publish.md", publish_text),
+        ):
+            for token in shared_mode_b_c_tokens:
+                with self.subTest(doc=doc_name, token=token):
+                    self.assertIn(token, text)
+
+        # All 8 Issue watermark keys must appear in interrogate.md, worker.md, and publish.md.
+        watermark_keys = (
+            "repo",
+            "issue",
+            "verdict",
+            "round",
+            "last_comment_id",
+            "body_anchor",
+            "issue_updated_at",
+            "baseline_sha",
+        )
+        for key in watermark_keys:
+            self.assertIn(f"{key}=", interrogate_text)
+            self.assertIn(f"{key}=", worker_text)
+            self.assertIn(f"`{key}`", publish_text)
+
+        # Complete Mode C verdict-to-convergence-heading mapping must be explicit in worker.md and publish.md.
+        for mapping in (
+            "`valid-ready` -> `## 验收与改动边界`",
+            "`needs-decision` -> `## 待决选项`",
+            "`needs-info` -> `## 需补充信息`",
+            "## 关联实现与单据",
+        ):
+            self.assertIn(mapping, worker_text)
+            self.assertIn(mapping, publish_text)
+        for terminal_verdict in ("`already-resolved`", "`duplicate`", "`not-planned`"):
+            self.assertIn(terminal_verdict, worker_text)
+            self.assertIn(terminal_verdict, publish_text)
+
+        # Worker dispatch forwards skills and inlines Mode B/C headers verbatim.
         for snippet in (
             'skills=["user:pstack"]',
             "Review: approved | changes-requested | needs-decision",
             "Reviewer: Gemini App (<exact-exposed-model-or-Gemini>) @ <8-char-head-sha>",
             "> Reviewed via **Gemini App** · Model: **<same-model>** · Commit: `<40-char-head-sha>`",
-            "<!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->",
-            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
-            "<!-- gemini-app-issue-review: repo=<owner>/<repo> issue=<number> verdict=<verdict> round=<N> last_comment_id=<latest_comment_id_or_0> body_anchor=<first24_alnum_cjk_or_empty>..<last24_alnum_cjk_or_empty> issue_updated_at=<issue_updated_at_iso> baseline_sha=<40-char-default-branch-sha> -->",
+            "Type: bug | feature | refactor | docs | question · Reviewer: Gemini App (<exact-exposed-model-or-Gemini>) @ <8-char-default-branch-sha>",
+            "> Reviewed via **Gemini App** · Model: **<same-model>** · Baseline: `<40-char-default-branch-sha>` · Round: `<N>`",
         ):
             self.assertIn(snippet, worker_text)
 
-        for snippet in (
-            "## Format gate before staging or publishing",
-            "Never publish a non-compliant body",
-            "malformed",
-            "Reviewer: Gemini App (<model>) @ <8-char-head-sha>",
-            "Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned",
-            "all 8 required keys",
-        ):
-            self.assertIn(snippet, publish_text)
-
+        # Harvest and publish gates align on rejecting malformed packets without calling GitHub.
+        self.assertIn("Format gate in `references/review-loop/publish.md`", review_loop_text)
+        self.assertIn("even on unmounted turns", review_loop_text)
+        self.assertIn("## Format gate before staging or publishing", publish_text)
+        self.assertIn("Never publish a non-compliant body", publish_text)
 
 if __name__ == "__main__":
     unittest.main()

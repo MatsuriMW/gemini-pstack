@@ -6,7 +6,7 @@ Load only for dispatch. Pass the assigned key, version, attempt ID, login, previ
 - **PR Read-Only Worker Subagent (`kind: "pr"`, `references/workflows/interrogate.md` Mode B)**:
   1. **Step 1 fast-abort / live-SHA alignment**: call `pull_request_read(method="get")` and paginated `pull_request_read(method="get_reviews", perPage=100)`. Apply the parent's authenticated receipt rules to every page. If closed, locked, draft or already reviewed on the live head, stop (`RESULT: SKIPPED_ALREADY_DONE`). If `live.head.sha != target_head_sha`: stop (`RESULT: SKIPPED_STALE`) for every author. Recheck the head after reading all patches and discard mixed versions. Always bind `reviewed_sha` to the assigned full SHA.
   2. **Deep read-only inspection**: inspect `get_commits`, `get_files` (`RIGHT`-side hunk lines; never `get_diff` or generated bundles), `get_commit(detail="full_patch")` (checking `detail="stats"` first to skip bundles/lockfiles), `search_code`, `issue_read`, `get_status` / `get_check_runs`, and `get_review_comments`, drafting `verdict`, `RIGHT`-side `inline_comments`, and `review_body` (`## 方向评估`, optional `## 其他意见`, trailing `<!-- gemini-app-pr-review: ... -->`) while applying external publication confidentiality and CI honesty rules at draft time.
-  3. **Pre-publish confidentiality & CI honesty gate**: audit `review_body` and `inline_comments[*].body` sentence-by-sentence against `references/workflows/interrogate.md` Mode B Item 6, stripping leaked internal workflow/`pstack`/tool/sandbox/subagent terms, reviewer self-narration (such as read-only static-audit footers), contradictory CI boilerplate on zero-`check_runs` repositories, external URLs, em-dashes, horizontal rules, `####` headings, or `~...~` tilde ranges.
+  3. **Pre-publish confidentiality & CI honesty gate**: audit `review_body` and `inline_comments[*].body` sentence-by-sentence against `references/workflows/interrogate.md` Mode B Item 6, stripping leaked internal workflow/`pstack`/tool/sandbox/subagent terms, reviewer self-narration (such as read-only static-audit footers), contradictory CI boilerplate on zero-`check_runs` repositories, external URLs, decorative emojis, em-dashes, horizontal rules, `####` headings, or `~...~` tilde ranges.
   4. **Structured Review Packet return**: return the 3-line header (`RESULT: READY | SKIPPED_STALE | SKIPPED_ALREADY_DONE | ERROR`, `TARGET: pr:<owner>/<repo>#<number> @ <40-char-reviewed-sha>`, `VERDICT: <approved|changes-requested|needs-decision|skipped|error> | inline=<count> | summary=<concise 1-sentence takeaway without '|' pipes>`), plus (when `RESULT: READY`) single-line `INLINE_JSON: [...]` (`[]` when `inline=0`) and `BODY_MARKDOWN:` followed verbatim by the Mode B body (ending cleanly at the trailing HTML stamp with no `UNVERIFIED / GAPS:` footer appended).
 - **Issue Read-Only Worker Subagent (`kind: "issue"`, `references/workflows/interrogate.md` Mode C)**:
   1. **Step 1 fast-abort**: call `issue_read(method="get")` and paginated `issue_read(method="get_comments", perPage=100)`. If the assigned Issue version changed, return `RESULT: SKIPPED_STALE`. If `state != "open"`, `locked == true`, or anti-self-trigger / body-fingerprint / 2-round convergence shows zero new actionable human input, stop (`RESULT: SKIPPED_CONVERGED`).
@@ -39,7 +39,12 @@ Reviewer: Gemini App (<exact-exposed-model-or-Gemini>) @ <8-char-head-sha>
 
 ## Inline Mode C literal template (Issue)
 
-Paste this exact skeleton into every Issue worker prompt (allow only the 6 listed `Triage:` verdicts; never invent values such as `needs-revision`; include exactly one convergence heading matching the verdict and all 8 keys in the trailing stamp):
+Paste this exact skeleton into every Issue worker prompt (allow only the 6 listed `Triage:` verdicts; never invent values such as `needs-revision`; include exactly one convergence heading matching the verdict using the mapping below, and all 8 keys in the trailing stamp):
+
+- `valid-ready` -> `## 验收与改动边界`
+- `needs-decision` -> `## 待决选项`
+- `needs-info` -> `## 需补充信息`
+- `already-resolved`, `duplicate`, or `not-planned` -> `## 关联实现与单据`
 
 ```text
 Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned
