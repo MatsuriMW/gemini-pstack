@@ -19,7 +19,7 @@
 | 能力模块 | 要求级别 | 解锁能力 |
 | :--- | :--- | :--- |
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
-| **代码托管连接器**（[GitHub MCP 安装指南](docs/github-mcp-setup.md)） | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
+| **[GitHub MCP 安装指南](docs/github-mcp-setup.md)）** | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
 | **[LocalMCP](https://github.com/ssesweb/local-mcp)** | **推荐** | 直连本机或开发机工作区，支持极速文件检索、源码读写与补丁施工、代码诊断、本机测试/构建/Git（L1）、端口与桌面预览及本机多智能体协同编排 |
 | **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
