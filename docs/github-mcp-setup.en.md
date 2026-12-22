@@ -2,7 +2,7 @@
 
 [简体中文](github-mcp-setup.md) | English
 
-This guide explains how to connect GitHub's hosted [GitHub Remote MCP Server](https://github.com/github/github-mcp-server) to **Gemini App** so `pstack` can read repositories, push branches, open and review Pull Requests, check CI runs, and triage Issues. No local Docker container or binary build is required.
+This guide explains how to connect GitHub's hosted [GitHub Remote MCP Server](https://github.com/github/github-mcp-server) to **Gemini App** so `pstack` can use the default toolset to read repositories, push branches, open and review Pull Requests, read PR check status (`get_check_runs` / `get_status`), and triage Issues. Querying GitHub Actions workflow runs and job logs is outside the default toolset and requires explicitly enabling the `actions` toolset (for example `/mcp/x/actions` or `/mcp/x/all`) and verifying it separately. No local Docker container or binary build is required.
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ This guide explains how to connect GitHub's hosted [GitHub Remote MCP Server](ht
 ## Step 4: Verify with `pstack`
 
 1. Open a new Gemini chat and run `@pstack doctor` (if the connector is not mounted automatically, select your newly connected GitHub app from the `@` menu).
-2. Confirm **Repository connector** passes the read-only identity check (`get_me` returns your GitHub username).
+2. Confirm **Repository connector** passes the read-only identity check (`get_me` returns your GitHub username). Passing `get_me` proves read-only identity only, not write permissions or non-default toolsets such as Actions workflow run/job queries; report any unmounted capability as unverified rather than assuming it is available.
 3. When onboarding a repository for the first time, run `@pstack init <owner>/<repo>` to create its memory card and align `AGENTS.md`.
 
 ## Known Limits and Security Notes

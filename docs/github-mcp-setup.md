@@ -2,7 +2,7 @@
 
 简体中文 | [English](github-mcp-setup.en.md)
 
-本指南说明如何在 **Gemini App** 中自行接入 GitHub 官方托管的 [GitHub Remote MCP Server](https://github.com/github/github-mcp-server)，让 `pstack` 获得分支读写、Pull Request 创建与审查、CI 状态查询和 Issue 检索能力。无需在本地安装 Docker 或编译二进制。
+本指南说明如何在 **Gemini App** 中自行接入 GitHub 官方托管的 [GitHub Remote MCP Server](https://github.com/github/github-mcp-server)，让 `pstack` 按默认工具集获得分支读写、Pull Request 创建与审查、PR 检查状态读取（`get_check_runs` / `get_status`）和 Issue 检索能力。如需查询 GitHub Actions 工作流运行记录与日志详情，需在端点中显式启用 `actions` 工具集（例如 `/mcp/x/actions` 或 `/mcp/x/all`）并单独核验。无需在本地安装 Docker 或编译二进制。
 
 ## 准备工作
 
@@ -49,7 +49,7 @@
 ## 第四步：在 `pstack` 中验证连通性
 
 1. 新建一个 Gemini 对话，在输入框中调用 `@pstack doctor`（若连接器未自动挂载，从输入框的 `@` 菜单中选中刚刚连接的 GitHub 连接器）。
-2. 确认自检报告中的 **Repository connector** 显示已通过只读身份检查（`get_me` 返回你的 GitHub 用户名）。
+2. 确认自检报告中的 **Repository connector** 显示已通过只读身份检查（`get_me` 返回你的 GitHub 用户名）。注意：身份检查通过仅证明只读身份连通，不代表写权限或非默认工具集（如 Actions 工作流运行与日志查询）已自动可用；若对应工具未挂载，应报告为未验证而非默认可用。
 3. 首次接入某个仓库时，运行 `@pstack init <owner>/<repo>` 建立仓库记忆卡并核对 `AGENTS.md`。
 
 ## 已知限制与安全说明

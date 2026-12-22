@@ -43,6 +43,8 @@ class GithubMcpSetupGuideTests(unittest.TestCase):
                 "https://github.com/settings/developers",
                 "Copy redirect URI",
                 "@pstack doctor",
+                "get_check_runs",
+                "/mcp/x/actions",
             ):
                 self.assertIn(token, text, (rel_path, token))
 
@@ -52,6 +54,11 @@ class GithubMcpSetupGuideTests(unittest.TestCase):
             self.assertIn(label, rows[0], readme_name)
             self.assertIn("github-mcp-setup.md", readme, readme_name)
             self.assertIn("github-mcp-setup.en.md", readme, readme_name)
+
+        zh_guide = (REPO_ROOT / "docs/github-mcp-setup.md").read_text(encoding="utf-8")
+        self.assertIn("报告为未验证", zh_guide)
+        en_guide = (REPO_ROOT / "docs/github-mcp-setup.en.md").read_text(encoding="utf-8")
+        self.assertIn("report any unmounted capability as unverified", en_guide)
 
         install_txt = (REPO_ROOT / "INSTALL.md").read_text(encoding="utf-8")
         for token in (
