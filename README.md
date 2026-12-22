@@ -19,7 +19,7 @@
 | 能力模块 | 要求级别 | 解锁能力 |
 | :--- | :--- | :--- |
 | **Gemini App 云端代码沙盒 (`execute_bash`)** | **必选** | 解包多文件技能包、运行 L2 沙盒最小复现与单测、升级时执行 `diff3 -m` 三路合并 |
-| **代码托管连接器** | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
+| **代码托管连接器**（[GitHub MCP 安装指南](docs/github-mcp-setup.md)） | **推荐** | Gemini 根据目标仓库选择连接器。GitHub MCP Server 支持分支、PR、CI 和审查，其他渠道按实际可用工具处理 |
 | **[LocalMCP](https://github.com/ssesweb/local-mcp)** | **推荐** | 直连本机或开发机工作区，支持极速文件检索、源码读写与补丁施工、代码诊断、本机测试/构建/Git（L1）、端口与桌面预览及本机多智能体协同编排 |
 | **Google Workspace Gmail + GitHub 邮件通知** | **可选** | 基于 PR 审查与 CI 失败邮件触发后台自动唤醒（未配置时不影响交互式任务与定时审查引擎） |
 
@@ -100,6 +100,9 @@ INSTALL.md                                # 供 Gemini App 读取执行的自治
 LICENSE                                   # MIT 开源许可证
 README.md                                 # 默认简体中文版项目说明、一键安装与高频指南
 README.en.md                              # 英文版项目说明、一键安装与高频指南
+docs/
+├── github-mcp-setup.md                   # 简体中文版 GitHub Remote MCP Server 接入指南
+└── github-mcp-setup.en.md                # 英文版 GitHub Remote MCP Server 接入指南
 skills/pstack/
 ├── SKILL.md                              # 意图路由、权限边界、子代理契约与命令索引
 └── references/
@@ -145,6 +148,7 @@ tools/
 └── validate.py                           # 零依赖目录结构、Frontmatter、引用可达性与文风校验器
 tests/
 ├── test_delivery.py                      # 交付决策、验证证据与通知恢复
+├── test_github_mcp_setup.py              # GitHub Remote MCP Server 双语接入指南与链接校验
 ├── test_portability.py                   # 审查者配置与通用默认行为
 ├── test_review_loop.py                   # 审查状态转换与调度模拟
 └── test_validate.py                      # 校验器、根目录双语文档卫生与打包技能的单元测试套件
