@@ -19,7 +19,7 @@ Read https://raw.githubusercontent.com/klarkxy/gemini-pstack/main/INSTALL.md and
 | Capability | Status | What It Unlocks |
 | :--- | :--- | :--- |
 | **Gemini App Cloud Sandbox (`execute_bash`)** | **Required** | Unpacks the multi-file skill, runs L2 sandbox repros/tests, and runs `diff3 -m` merges during upgrades |
-| **Repository connector** | **Recommended** | Gemini selects a connector for the target repository. GitHub MCP Server supports branches, PRs, CI and reviews. Other connectors depend on the tools they expose |
+| **Repository connector** ([GitHub MCP Setup](docs/github-mcp-setup.en.md)) | **Recommended** | Gemini selects a connector for the target repository. GitHub MCP Server supports branches, PRs, CI and reviews. Other connectors depend on the tools they expose |
 | **[LocalMCP](https://github.com/ssesweb/local-mcp)** | **Recommended** | Connects a local or dev-host workspace for fast file search, direct file edits and patching, diagnostics, local tests/builds/Git (L1), port/UI preview, and local coding-agent orchestration |
 | **Google Workspace Gmail + GitHub Notifications** | **Optional** | Triggers event-driven background wakeups on PR reviews and CI failures (not required for interactive tasks or time-based patrol) |
 
@@ -100,6 +100,9 @@ INSTALL.md                                # Self-guided installer & doctor runbo
 LICENSE                                   # MIT license
 README.md                                 # Default Simplified Chinese overview, install, and high-frequency guide
 README.en.md                              # English overview, one-liner install, and high-frequency guide
+docs/
+├── github-mcp-setup.md                   # Simplified Chinese GitHub Remote MCP Server setup guide
+└── github-mcp-setup.en.md                # English GitHub Remote MCP Server setup guide
 skills/pstack/
 ├── SKILL.md                              # Intent routing, action limits, worker contract and command index
 └── references/
@@ -145,6 +148,7 @@ tools/
 └── validate.py                           # Structural, frontmatter, link, and style validator
 tests/
 ├── test_delivery.py                      # Delivery decisions, verification and relay recovery
+├── test_github_mcp_setup.py              # Bilingual GitHub Remote MCP Server setup guides and link checks
 ├── test_portability.py                   # Reviewer configuration and portable defaults
 ├── test_review_loop.py                   # Patrol transitions and scheduling simulations
 └── test_validate.py                      # Unit tests for the validator, bilingual docs, and packaged skill
