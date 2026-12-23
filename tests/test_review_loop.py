@@ -217,8 +217,12 @@ class ReviewLoopReplay(unittest.TestCase):
                 self.assertIn("actions_list", text)
                 self.assertIn("get_failed_ci_summary", text)
 
-        self.assertIn("perPage=10", tools_text)
+        self.assertIn("perPage=5", tools_text)
+        self.assertIn("perPage=2", tools_text)
         self.assertIn("perPage=5", worker_text)
+        self.assertIn("perPage=2", worker_text)
+        self.assertIn("<= 3", worker_text)
+        self.assertIn("## Inline PR inspection guardrails", worker_text)
         self.assertIn("[... output truncated:", worker_text)
         self.assertIn("Cross-file callee precondition check", worker_text)
         self.assertIn("Callee Precondition & Contract-Reuse Audit", interrogate_text)
