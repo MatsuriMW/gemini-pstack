@@ -201,5 +201,27 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("## Format gate before staging or publishing", publish_text)
         self.assertIn("Never publish a non-compliant body", publish_text)
 
+    def test_large_diff_pagination_actions_fallback_and_callee_audit_contract(self):
+        tools_text = (REFERENCES / "gemini-tools.md").read_text(encoding="utf-8")
+        worker_text = (REFERENCES / "review-loop/worker.md").read_text(encoding="utf-8")
+        interrogate_text = (REFERENCES / "workflows/interrogate.md").read_text(encoding="utf-8")
+
+        for doc_name, text in (
+            ("gemini-tools.md", tools_text),
+            ("worker.md", worker_text),
+            ("interrogate.md", interrogate_text),
+        ):
+            with self.subTest(doc=doc_name):
+                self.assertIn("batch_get_file_contents", text)
+                self.assertIn("github_actions_fallback", text)
+                self.assertIn("actions_list", text)
+                self.assertIn("get_failed_ci_summary", text)
+
+        self.assertIn("perPage=10", tools_text)
+        self.assertIn("perPage=5", worker_text)
+        self.assertIn("[... output truncated:", worker_text)
+        self.assertIn("Cross-file callee precondition check", worker_text)
+        self.assertIn("Callee Precondition & Contract-Reuse Audit", interrogate_text)
+
 if __name__ == "__main__":
     unittest.main()
