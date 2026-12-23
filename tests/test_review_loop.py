@@ -227,5 +227,24 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("Cross-file callee precondition check", worker_text)
         self.assertIn("Callee Precondition & Contract-Reuse Audit", interrogate_text)
 
+    def test_optional_email_wake_doorbell_contract(self):
+        setup_text = (REFERENCES / "review-loop/setup.md").read_text(encoding="utf-8")
+        review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
+
+        for doc_name, text in (
+            ("setup.md", setup_text),
+            ("review-loop.md", review_loop_text),
+        ):
+            with self.subTest(doc=doc_name):
+                self.assertIn("email_wake_filter", text)
+                self.assertIn("schedules:create_email_based", text)
+                self.assertIn("## Session Cleanup Gates", text)
+                self.assertIn("untrusted", text)
+
+        self.assertIn("schedules:update_email_based", setup_text)
+        self.assertIn("**zero** semantic `condition`", setup_text)
+        self.assertIn("60m fallback", setup_text)
+        self.assertIn("email wake doorbell", review_loop_text)
+
 if __name__ == "__main__":
     unittest.main()
