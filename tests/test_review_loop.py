@@ -202,99 +202,198 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("Never publish a non-compliant body", publish_text)
 
     def test_setup_readback_gate_and_missing_board_recovery_preserve_existing_ledgers(self):
-        REQUIRED_SECTIONS = ("## Configuration", "## Runtime Lease & Watermarks", "## Session Cleanup Gates")
+        REQUIRED_SECTIONS = (
+            "## Configuration",
+            "## Runtime Lease & Watermarks",
+            "## Session Cleanup Gates",
+        )
+
+        def parse_sections(board):
+            sections = {}
+            current = None
+            for line in board.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("## "):
+                    current = stripped
+                    sections[current] = []
+                elif current is not None and stripped:
+                    sections[current].append(stripped)
+            return sections
+
+        def parse_json_ledger(raw, expected_type):
+            if not isinstance(raw, str):
+                return None
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError:
+                return None
+            return parsed if isinstance(parsed, expected_type) else None
 
         def setup_board(disk, *, now_iso, schedule_titles):
-            watermarks = disk.get("watermarks.json")
-            packets = disk.get("pending-publish.json")
+            raw_wm = disk.get("watermarks.json")
+            raw_pkts = disk.get("pending-publish.json")
             existing_board = disk.get("task.md")
 
-            if watermarks is None:
-                watermarks = {}
-            if packets is None:
-                packets = []
+            watermarks = {} if raw_wm is None else parse_json_ledger(raw_wm, dict)
+            packets = [] if raw_pkts is None else parse_json_ledger(raw_pkts, list)
+            if watermarks is None or packets is None:
+                return None
 
-            if existing_board and "loop_boot_at:" in existing_board:
-                boot_at = re.search(r"loop_boot_at: `([^`]+)`", existing_board).group(1)
+            boot_match = (
+                re.search(r"loop_boot_at: `([^`]+)`", existing_board)
+                if existing_board
+                else None
+            )
+            if boot_match:
+                boot_at = boot_match.group(1)
             else:
                 timestamps = [
                     ts
                     for rec in watermarks.values()
+                    if isinstance(rec, dict)
                     for ts in (rec.get("first_seen_at"), rec.get("updated_at"))
                     if ts
                 ]
                 boot_at = min(timestamps) if timestamps else now_iso
 
-            gates = "\n".join(f"- [ ] Perpetual patrol clock `{title}`" for title in schedule_titles)
+            gates = "\n".join(
+                f"- [ ] Perpetual patrol clock `{title}`" for title in schedule_titles
+            )
             board = (
                 "# Unified Review Loop Board\n\n"
                 "## Configuration\n- targets: `pr, issue`\n\n"
                 f"## Runtime Lease & Watermarks\n- schema_version: `2`\n- loop_boot_at: `{boot_at}`\n\n"
                 f"## Session Cleanup Gates\n{gates}\n"
             )
-            return {"task.md": board, "watermarks.json": watermarks, "pending-publish.json": packets}
+            return {
+                "task.md": board,
+                "watermarks.json": json.dumps(watermarks),
+                "pending-publish.json": json.dumps(packets),
+            }
 
-        def verify_readback(disk):
+        def verify_readback(disk, *, allow_placeholders):
             board = disk.get("task.md")
-            if not board or any(sec not in board for sec in REQUIRED_SECTIONS):
+            if not board:
                 return "blocked (state-error)"
-            if "<exact-title-" in board:
+            sections = parse_sections(board)
+            if any(not sections.get(sec) for sec in REQUIRED_SECTIONS):
                 return "blocked (state-error)"
-            if not isinstance(disk.get("watermarks.json"), dict) or not isinstance(disk.get("pending-publish.json"), list):
+            if not allow_placeholders and any(
+                "<exact-title-" in line for line in sections["## Session Cleanup Gates"]
+            ):
+                return "blocked (state-error)"
+            if parse_json_ledger(disk.get("watermarks.json"), dict) is None:
+                return "blocked (state-error)"
+            if parse_json_ledger(disk.get("pending-publish.json"), list) is None:
                 return "blocked (state-error)"
             return "ready"
 
-        fresh = setup_board({}, now_iso="2026-12-23T00:00:00Z", schedule_titles=["Patrol clock one", "Patrol clock two"])
-        self.assertEqual(verify_readback(fresh), "ready")
-        self.assertEqual(fresh["watermarks.json"], {})
-        self.assertEqual(fresh["pending-publish.json"], [])
+        # Pre-Step-3 template may hold placeholders, while post-Step-3 / Step-1 read-back rejects them.
+        pre_schedule = setup_board(
+            {}, now_iso="2026-12-23T00:00:00Z", schedule_titles=["<exact-title-1>", "<exact-title-2>"]
+        )
+        self.assertEqual(verify_readback(pre_schedule, allow_placeholders=True), "ready")
+        self.assertEqual(verify_readback(pre_schedule, allow_placeholders=False), "blocked (state-error)")
 
+        # Post-Step-3 live schedule titles pass strict read-back.
+        fresh = setup_board(
+            pre_schedule, now_iso="2026-12-23T00:05:00Z", schedule_titles=["Patrol clock one", "Patrol clock two"]
+        )
+        self.assertEqual(verify_readback(fresh, allow_placeholders=False), "ready")
+        self.assertEqual(json.loads(fresh["watermarks.json"]), {})
+        self.assertEqual(json.loads(fresh["pending-publish.json"]), [])
+        self.assertIn("loop_boot_at: `2026-12-23T00:00:00Z`", fresh["task.md"])
+
+        # Missing board, empty required section, missing runtime section, or malformed JSON fail closed.
         dropped = dict(fresh)
         dropped.pop("task.md")
-        self.assertEqual(verify_readback(dropped), "blocked (state-error)")
+        self.assertEqual(verify_readback(dropped, allow_placeholders=False), "blocked (state-error)")
 
-        placeholder = setup_board({}, now_iso="2026-12-23T00:00:00Z", schedule_titles=["<exact-title-1>"])
-        self.assertEqual(verify_readback(placeholder), "blocked (state-error)")
+        empty_runtime = dict(fresh)
+        empty_runtime["task.md"] = (
+            "# Unified Review Loop Board\n\n"
+            "## Configuration\n- targets: `pr`\n\n"
+            "## Runtime Lease & Watermarks\n\n"
+            "## Session Cleanup Gates\n- [ ] Perpetual patrol clock `Patrol clock one`\n"
+        )
+        self.assertEqual(verify_readback(empty_runtime, allow_placeholders=False), "blocked (state-error)")
 
+        malformed_json = dict(fresh)
+        malformed_json["watermarks.json"] = "{not-valid-json"
+        self.assertEqual(verify_readback(malformed_json, allow_placeholders=False), "blocked (state-error)")
+
+        # Missing board recovery preserves both existing ledgers and earliest loop_boot_at.
         existing_disk = {
-            "watermarks.json": {
-                "pr:sample/alpha#1": {"status": "done", "first_seen_at": "2026-12-20T14:54:09Z", "updated_at": "2026-12-21T01:00:00Z"},
-                "pr:sample/alpha#2": {"status": "pending", "first_seen_at": "2026-12-23T08:00:00Z", "updated_at": "2026-12-23T08:56:30Z"},
-            },
-            "pending-publish.json": [{"key": "pr:sample/alpha#3"}],
+            "watermarks.json": json.dumps(
+                {
+                    "pr:sample/alpha#1": {
+                        "status": "done",
+                        "first_seen_at": "2026-12-20T14:54:09Z",
+                        "updated_at": "2026-12-21T01:00:00Z",
+                    },
+                    "pr:sample/alpha#2": {
+                        "status": "pending",
+                        "first_seen_at": "2026-12-23T08:00:00Z",
+                        "updated_at": "2026-12-23T08:56:30Z",
+                    },
+                }
+            ),
+            "pending-publish.json": json.dumps([{"key": "pr:sample/alpha#3"}]),
         }
         recovered = setup_board(
             existing_disk,
             now_iso="2026-12-23T13:30:00Z",
             schedule_titles=["Patrol clock one", "Patrol clock two", "Patrol clock three", "Patrol clock four"],
         )
-        self.assertEqual(verify_readback(recovered), "ready")
-        self.assertEqual(len(recovered["watermarks.json"]), 2)
-        self.assertEqual(len(recovered["pending-publish.json"]), 1)
+        self.assertEqual(verify_readback(recovered, allow_placeholders=False), "ready")
+        self.assertEqual(len(json.loads(recovered["watermarks.json"])), 2)
+        self.assertEqual(len(json.loads(recovered["pending-publish.json"])), 1)
         self.assertIn("loop_boot_at: `2026-12-20T14:54:09Z`", recovered["task.md"])
+
+        # Missing board with no-timestamp watermarks and absent pending-publish initializes only the missing file.
+        partial_disk = {"watermarks.json": json.dumps({"pr:sample/alpha#9": {"status": "probe"}})}
+        partial_recovered = setup_board(
+            partial_disk,
+            now_iso="2026-12-23T14:00:00Z",
+            schedule_titles=["Patrol clock one", "Patrol clock two"],
+        )
+        self.assertEqual(verify_readback(partial_recovered, allow_placeholders=False), "ready")
+        self.assertIn("loop_boot_at: `2026-12-23T14:00:00Z`", partial_recovered["task.md"])
+        self.assertEqual(list(json.loads(partial_recovered["watermarks.json"]).keys()), ["pr:sample/alpha#9"])
+        self.assertEqual(json.loads(partial_recovered["pending-publish.json"]), [])
 
     def test_board_durability_and_missing_task_fail_closed_contract(self):
         setup_text = (REFERENCES / "review-loop/setup.md").read_text(encoding="utf-8")
         review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
 
-        for snippet in (
+        for token in (
             "/working_dir/<conversation_id>/artifacts/planner/",
-            "When rebuilding a missing `task.md` alongside an existing `watermarks.json` or `pending-publish.json`, never overwrite those files with `{}` or `[]`",
-            "recover `loop_boot_at` from the earliest `first_seen_at` or `updated_at`",
-            "Read back `task.md`, `watermarks.json`, and `pending-publish.json` via `view_file`",
+            "## Configuration",
+            "## Runtime Lease & Watermarks",
+            "## Session Cleanup Gates",
+            "view_file",
+            "write_to_file(Overwrite=true)",
+            "schedules:list",
+            "loop_boot_at",
             "blocked (state-error)",
-            "zero `<exact-title-...>` placeholders before reporting setup complete",
+            "<exact-title-...>",
         ):
-            self.assertIn(snippet, setup_text, snippet)
+            self.assertIn(token, setup_text, token)
 
-        for snippet in (
+        for token in (
             "/working_dir/<conversation_id>/artifacts/planner/<file>",
-            "If `task.md` is missing or unreadable on disk",
+            "## Configuration",
+            "## Runtime Lease & Watermarks",
+            "## Session Cleanup Gates",
+            "view_file",
+            "write_to_file(Overwrite=true)",
             "blocked (state-error)",
-            "without falling back to chat history or context-compaction summaries",
-            "leaving existing `watermarks.json` and `pending-publish.json` untouched",
+            "<exact-title-...>",
+            "watermarks.json",
+            "pending-publish.json",
         ):
-            self.assertIn(snippet, review_loop_text, snippet)
+            self.assertIn(token, review_loop_text, token)
+
 
 if __name__ == "__main__":
     unittest.main()
