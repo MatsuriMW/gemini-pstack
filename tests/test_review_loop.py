@@ -72,7 +72,8 @@ class ReviewLoopReplay(unittest.TestCase):
         hot = [(1, i) for i in range(20)]
         # Two detail reads per target, plus one call for the next partial page.
         count, remainder = divmod(POLICY["probe_calls"], 2)
-        self.assertEqual((count, remainder), (7, 1))
+        self.assertEqual((count, remainder), (12, 1))
+        self.assertGreaterEqual(POLICY["probe_calls"] // 3, POLICY["max_in_flight"])
         self.assertIn(cold, select(hot + [cold], count))
         self.assertEqual(select(hot + [cold], slots(5, 0)), [cold])
         self.assertEqual(select(hot + [cold], 0), [])
@@ -276,6 +277,19 @@ class ReviewLoopReplay(unittest.TestCase):
 
         self.assertIn("Cold-start board rehydration", board_text)
         self.assertIn("never calling `schedules:mark_completed`", board_text)
+
+    def test_mounted_callback_continuation_and_20m_cadence_contract(self):
+        review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
+        setup_text = (REFERENCES / "review-loop/setup.md").read_text(encoding="utf-8")
+
+        self.assertIn("turn_budget - calls_used > 0", review_loop_text)
+        self.assertIn("arrived mid-wave", review_loop_text)
+        self.assertIn("free_seats == 0", review_loop_text)
+        self.assertNotIn("Callbacks never dispatch", review_loop_text)
+
+        self.assertIn("20 * * * *", setup_text)
+        self.assertIn("40 * * * *", setup_text)
+        self.assertIn("three gates for 20m", setup_text)
 
 if __name__ == "__main__":
     unittest.main()
