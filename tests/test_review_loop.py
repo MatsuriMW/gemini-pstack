@@ -247,5 +247,35 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("60m fallback", setup_text)
         self.assertIn("email wake doorbell", review_loop_text)
 
+    def test_cold_start_board_rehydration_contract(self):
+        tools_text = (REFERENCES / "gemini-tools.md").read_text(encoding="utf-8")
+        review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
+        board_text = (REFERENCES / "workflows/show-me-your-work.md").read_text(encoding="utf-8")
+        setup_text = (REFERENCES / "review-loop/setup.md").read_text(encoding="utf-8")
+
+        for doc_name, text in (
+            ("gemini-tools.md", tools_text),
+            ("review-loop.md", review_loop_text),
+            ("show-me-your-work.md", board_text),
+            ("setup.md", setup_text),
+        ):
+            with self.subTest(doc=doc_name):
+                self.assertIn("get_review_loop_config", text)
+
+        for snippet in (
+            "### Cold-start board rehydration (sandbox recycle recovery)",
+            "Never overwrite an existing, partial, malformed or unreadable `task.md`",
+            "zero active subagents",
+            "get_me",
+            "schedules:list",
+            "Never reconstruct configuration from chat history",
+            "schedules:mark_completed",
+        ):
+            with self.subTest(snippet=snippet):
+                self.assertIn(snippet, review_loop_text)
+
+        self.assertIn("Cold-start board rehydration", board_text)
+        self.assertIn("never calling `schedules:mark_completed`", board_text)
+
 if __name__ == "__main__":
     unittest.main()
