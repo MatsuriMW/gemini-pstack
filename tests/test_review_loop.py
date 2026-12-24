@@ -242,6 +242,7 @@ class ReviewLoopReplay(unittest.TestCase):
                 self.assertIn("untrusted", text)
 
         self.assertIn("schedules:update_email_based", setup_text)
+        self.assertIn("without wrapping backticks", setup_text)
         self.assertIn("**zero** semantic `condition`", setup_text)
         self.assertIn("60m fallback", setup_text)
         self.assertIn("email wake doorbell", review_loop_text)
