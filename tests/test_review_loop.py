@@ -291,5 +291,23 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("40 * * * *", setup_text)
         self.assertIn("three gates for 20m", setup_text)
 
+    def test_streaming_callback_harvest_and_refill_with_active_siblings_contract(self):
+        review_loop_text = (REFERENCES / "playbooks/review-loop.md").read_text(encoding="utf-8")
+        tools_text = (REFERENCES / "gemini-tools.md").read_text(encoding="utf-8")
+        board_text = (REFERENCES / "workflows/show-me-your-work.md").read_text(encoding="utf-8")
+
+        self.assertIn("Do not block completed workers behind unrelated active siblings", review_loop_text)
+        self.assertIn("even while slower siblings remain `CONVERSATION_STATUS_ACTIVE`", review_loop_text)
+        self.assertIn(
+            "Never issue `ask_question` or a confirmation card while any sibling remains `CONVERSATION_STATUS_ACTIVE`",
+            review_loop_text,
+        )
+        self.assertIn("If zero saved workers completed", review_loop_text)
+        self.assertIn("WAITING_FOR_SUBAGENTS", review_loop_text)
+        self.assertNotIn("This barrier applies only to callbacks", review_loop_text)
+
+        self.assertIn("harvest and publish completed siblings on both scheduled runs and callbacks without waiting for slower active siblings", tools_text)
+        self.assertIn("Both patrol callbacks and scheduled runs harvest completed attempts independently without waiting for slower active siblings", board_text)
+
 if __name__ == "__main__":
     unittest.main()
