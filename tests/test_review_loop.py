@@ -320,10 +320,11 @@ class ReviewLoopReplay(unittest.TestCase):
         ):
             with self.subTest(doc=doc_name):
                 self.assertIn('["AGENTS.md", "CONTRIBUTING.md"]', text)
-                self.assertIn(".agents/skills/*/SKILL.md", text)
+                self.assertIn(".agents/skills/", text)
+                self.assertIn("explicitly lists", text)
                 self.assertIn("Non-Goals", text)
                 self.assertIn("dual-source state", text)
-                self.assertIn("unrelated CI runner outages/queued notices", text)
+                self.assertIn("runner_id: 0", text)
                 self.assertIn("status confirmations", text)
 
         self.assertIn("Paste these 5 concise rules", worker_text)
