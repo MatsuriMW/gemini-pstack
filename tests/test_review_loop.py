@@ -309,5 +309,28 @@ class ReviewLoopReplay(unittest.TestCase):
         self.assertIn("harvest and publish completed siblings on both scheduled runs and callbacks without waiting for slower active siblings", tools_text)
         self.assertIn("Both patrol callbacks and scheduled runs harvest completed attempts independently without waiting for slower active siblings", board_text)
 
+    def test_pr_worker_repo_rules_probe_and_actionable_other_notes_contract(self):
+        worker_text = (REFERENCES / "review-loop/worker.md").read_text(encoding="utf-8")
+        interrogate_text = (REFERENCES / "workflows/interrogate.md").read_text(encoding="utf-8")
+        publish_text = (REFERENCES / "review-loop/publish.md").read_text(encoding="utf-8")
+
+        for doc_name, text in (
+            ("worker.md", worker_text),
+            ("interrogate.md", interrogate_text),
+        ):
+            with self.subTest(doc=doc_name):
+                self.assertIn('["AGENTS.md", "CONTRIBUTING.md"]', text)
+                self.assertIn(".agents/skills/*/SKILL.md", text)
+                self.assertIn("Non-Goals", text)
+                self.assertIn("dual-source state", text)
+                self.assertIn("unrelated CI runner outages/queued notices", text)
+                self.assertIn("status confirmations", text)
+
+        self.assertIn("Paste these 5 concise rules", worker_text)
+        self.assertIn("target_head_sha", worker_text)
+        self.assertIn("only concrete, actionable non-hunk items", publish_text)
+        self.assertIn("never pure status confirmations", publish_text)
+        self.assertIn("unrelated CI runner notices", publish_text)
+
 if __name__ == "__main__":
     unittest.main()

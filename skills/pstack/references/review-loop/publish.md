@@ -10,7 +10,7 @@ Validate `BODY_MARKDOWN` and `INLINE_JSON` line-by-line before staging into `pen
   1. Line 1 matches `Review: approved`, `Review: changes-requested`, or `Review: needs-decision` (reject improvised markdown headings such as `## 审查结论`).
   2. Line 2 matches `Reviewer: Gemini App (<model>) @ <8-char-head-sha>` (must include `Gemini App (...)`).
   3. Line 3 is blank and Line 4 starts with `` > Reviewed via **Gemini App** · Model: **<same-model>** · Commit: `<40-char-head-sha>` `` matching Line 2's model and the assigned full SHA.
-  4. Substantive PRs include `## 方向评估` (or `## Direction Assessment`); no section duplicates `INLINE_JSON` findings.
+  4. Substantive PRs include `## 方向评估` (or `## Direction Assessment`); `## 其他意见` (when present) contains only concrete, actionable non-hunk items (never pure status confirmations, praise, unrelated CI runner notices, or duplicates of `INLINE_JSON`).
   5. Final non-empty line is `<!-- gemini-app-pr-review: repo=<owner>/<repo> pr=<number> head_sha=<40-char-head-sha> -->` with no trailing `UNVERIFIED / GAPS:` or worker notes after it.
 - **Mode C (Issue) required structure**:
   1. Line 1 matches one of the 6 allowed verdicts: `Triage: valid-ready | needs-decision | needs-info | already-resolved | duplicate | not-planned` (reject invented values such as `needs-revision`).
